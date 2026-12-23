@@ -3,93 +3,195 @@
 [toc]
 
 ### Introduction
-Whenever one of your application URLs are called, a request is received. This request carries the information that will be delivered to your application in order to get a proper response, this means, tell your application what to do and how to do, also sending data to your application.
+The `Glowie\Core\Http\Request` class gives you an object-oriented way to work with the current HTTP request: its data, headers, files, URL and method.
 
-In order to manage and work with this requests, Glowie has the `Glowie\Core\Http\Request` class. This class has useful methods to help you handle every kind of request your application receives.
+You can get the request instance in several ways:
 
-From a controller or middleware, you don't need to instantiate this class to work with it, simply use `$this->request` property to directly access the `Request` object. If you want to retrieve the instance from other places, use the static `Rails::getRequest()` method.
+```php
+// In controllers and middlewares
+$this->request;
 
-### Retrieving request details
-In order to retrieve details about a request your application received, you can use the following functions:
+// As the first argument of actions and middleware methods
+public function store(Request $request) { }
 
-- `$this->request->getFiles()` - Returns an array of files uploaded through an `<input type="file">`. We recommend using Glowie's [Uploader](docs/%%version%%/extra/file-uploads) to do this properly.
-
-- `$this->request->getURL()` - Returns the full requested URL. This means, the entire URL (including query string parameters) the user typed to access your application.
-
-- `$this->request->getURI()` - Returns the clean requested URI. This means, only the URI (see [Routes](docs/%%version%%/basic-application-modules/routes)) the user typed. This does not includes the hostname or query string parameters.
-
-- `$this->request->getIPAddress()` - Returns the IP address used in the request, if available. If the IP address is not available, this method returns `0.0.0.0`.
-
-- `$this->request->getMethod()` - Returns the HTTP method used in the request.
-
-- `$this->request->isSecure()` - Returns `true` if the request was made using a secure HTTPS connection.
-
-- `$this->request->isGet()` - Returns `true` if the request was mede using `GET` method.
-
-- `$this->request->isPost()` - Returns `true` if the request was mede using `POST` method.
+// Anywhere, using the helper
+request();
+```
 
 ### Retrieving request data
-In order to retrieve data that was passed through the request, use the `$this->request->get()` method.
-
-The first parameter is the variable key to get. The second is an optional default value. If the variable exists, its value will be returned. Otherwise, the default value will be returned.
-
-This method can retrieve data passed from any kind of HTTP request method.
+The request instance works as an [Element](docs/%%version%%/forms-and-data/element) with the data of the **route parameters**, the **GET** parameters, the **POST** parameters and the **JSON body** merged into a single place. If the same key exists in more than one source, the latter wins (JSON over POST over GET over route parameters).
 
 _Example_
 ```php
-# user types in myappurl.com/search?query=products&page=1
-$query = $this->request->get('query'); # returns "products"
-$page = $this->request->get('page'); # returns "1"
+// The user sent the "name" field
+$name = $this->request->name;
+$name = $this->request->get('name');
+
+// With a default value
+$page = $this->request->get('page', 1);
+
+// Nested data using dot notation
+$city = $this->request->get('address.city');
+
+// Gets all data as an array
+$data = $this->request->toArray();
+
+// Gets only some fields
+$credentials = $this->request->toCollection()->only(['email', 'password'])->toArray();
+
+// Checks if a field exists
+if ($this->request->has('email')) {
+    // ...
+}
 ```
 
-You can also uso magic getters to retrieve data as properties from the `Request` object.
+See [Retrieving data](docs/%%version%%/forms-and-data/retrieving-data) for more examples.
 
-_Example_
+**Typed values**
+To get a value already converted to a type, use:
+
 ```php
-$query = $this->request->query;
-$page = $this->request->page;
+$active = $this->request->getBool('active'); // "1", "true", "on" and "yes" become true
+$age = $this->request->getInt('age'); // integer, or false if invalid
+$price = $this->request->getFloat('price'); // float, or false if invalid
 ```
 
-**Converting data**
-To retrieve all the request data at once as an associative array, use `$this->request->toArray()`.
+**Data from a specific source**
+To get data from a single source, use the methods below. Each one returns an Element.
 
-You can also convert the request data to a JSON string with `$this->request->toJson()`.
-
-**Raw data**
-In order to get the raw request body as a string, use `$this->request->getBody()`.
-
-**JSON data**
-If the request data was sent as a JSON string, you can also use `$this->request->getJson()` to get an [Element](docs/%%version%%/forms-and-data/element) with the already parsed request data. If the data is not a valid JSON, `null` will be returned. You can optionally specify a key of the JSON request to get the value as the first parameter, and a default return value as the second.
-
-_Example_
 ```php
-$page = $this->request->getJson('page', 1);
+$this->request->fromGet(); // query string parameters
+$this->request->fromPost(); // POST parameters
+$this->request->fromRoute(); // route parameters
+$this->request->fromServer(); // $_SERVER variables
+$this->request->fromBody(); // raw body parsed as form data (useful for PUT requests)
 ```
 
-**Shortcuts**
-See [Retrieving data](docs/%%version%%/forms-and-data/retrieving-data) for a list of shortcuts to retrieve data from specific request methods.
+**JSON body**
+If the request body is a JSON string, get it with `getJson()`. Without parameters, it returns an Element with the whole JSON data.
+
+```php
+$data = $this->request->getJson();
+$email = $this->request->getJson('user.email', 'default@example.com');
+```
+
+**Raw body**
+To get the raw request body as a string, use `getBody()`.
+
+**Old input**
+Values flashed with the `withInputs()` [response](docs/%%version%%/basic-application-modules/response#flashing-data) method are available in the next request with `old()`:
+
+```php
+$name = $this->request->old('name', '');
+```
+
+### Retrieving uploaded files
+To get the files sent in a field, use `getFile()` (first file) or `getFiles()` (array of files). They return `UploadedFile` instances, or `null` if no file was sent.
+
+```php
+$file = $this->request->getFile('avatar');
+echo $file->original_name;
+```
+
+To validate and save uploaded files, see [File uploads](docs/%%version%%/extra/file-uploads).
+
+### Retrieving request details
+```php
+$this->request->getURL(); // https://myapp.com/products?page=2
+$this->request->getURI(); // products (relative to the application folder)
+$this->request->getHostname(); // myapp.com
+$this->request->getHostname(true); // https://myapp.com
+$this->request->getQueryString(); // page=2
+$this->request->getPort(); // 443
+$this->request->getIPAddress(); // the client IP address
+$this->request->getPreviousUrl(); // the previous URL
+```
+
+`getPreviousUrl()` uses the `Referer` header. If it is not present, it uses the last URL visited by the user, tracked in the session.
+
+To check if the current URI matches a pattern, use `match()`. Use `*` as a wildcard. You can also pass an array of patterns.
+
+```php
+if ($this->request->match('admin/*')) {
+    // ...
+}
+```
+
+### Request method
+To get the request HTTP method, use `getMethod()`. It returns the method in uppercase, like `GET` or `POST`.
+
+There are also shortcuts to check the method:
+
+```php
+$this->request->isGet();
+$this->request->isPost();
+$this->request->isPut();
+$this->request->isPatch();
+$this->request->isDelete();
+$this->request->isHead();
+$this->request->isOptions();
+```
+
+HTML forms can only send GET and POST requests. To send a `PUT`, `PATCH`, `DELETE`, `HEAD` or `OPTIONS` request from a form, use the POST method with a hidden `_method` field. Glowie uses this field as the request method, so it will match your routes accordingly.
+
+```html
+<form method="post" action="{ route('posts-update', ['id' => $post->id]) }">
+    <input type="hidden" name="_method" value="PUT">
+    <!-- ... -->
+</form>
+```
 
 ### Working with request headers
-Headers are piece of information that each request carries with it. In order to retrieve a specific request header value, use the `$this->request->getHeader()` method.
+```php
+// Gets a header (case-insensitive), with an optional default value
+$token = $this->request->getHeader('X-Api-Token', '');
 
-The first argument is the name of the header you want to get, and the second is an optional default value. If the header exists, its value will be returned. Otherwise, the default value will be returned.
+// Checks if a header exists
+$this->request->hasHeader('X-Api-Token');
+
+// Gets all headers as a Collection
+$headers = $this->request->getHeaders();
+
+// Shortcuts
+$this->request->getContentType();
+$this->request->getUserAgent();
+$this->request->getAccept();
+```
+
+### Checking request characteristics
+| Method | Returns `true` if |
+| --- | --- |
+| `isAjax()` | The request has the `X-Requested-With: XMLHttpRequest` header. |
+| `isJson()` | The request body is JSON. |
+| `acceptsJson()` | The request is AJAX or accepts `application/json`. |
+| `isSecure()` | The request was made through HTTPS. |
+| `isLocal()` | The request comes from localhost. |
+| `isMobile()` | The user agent is a mobile device. |
 
 _Example_
 ```php
-$token = $this->request->getHeader('token');
+public function index()
+{
+    if ($this->request->acceptsJson()) {
+        return response(['status' => true]);
+    }
+
+    return view('index');
+}
 ```
 
-To retrieve all the request headers at once as an associative array, use `$this->request->getHeaders()`.
+### Validating request data
+The request has methods to validate its own data. See [Data validation](docs/%%version%%/forms-and-data/data-validation).
 
-**Shortcuts**
-There are a few shortcuts to the most commonly used headers:
+```php
+$isValid = $this->request->validate([
+    'email' => ['required', 'email'],
+    'password' => ['required', 'min_length:8']
+]);
 
-- `$this->request->getContentType()` - Returns the `Content-Type` header value or `null` if not available.
+if (!$isValid) {
+    $errors = $this->request->getValidator()->getErrors();
+}
+```
 
-- `$this->request->getAccept()` - Returns the `Accept` header value or `null` if not available.
-
-- `$this->request->getPreviousUrl()` - Returns the previous URL where the user was refered from. Note that this information relies in the `Referer` header. Be aware that this header cannot be always available.
-
-- `$this->request->isAjax()` - Returns `true` if the request was made using AJAX. Note that information relies in the `X-Requested-With` header. Be aware that this header cannot be sent by default from every Javascript framework.
-
-- `$this->request->isMobile()` - Returns `true` if the request was made using a mobile device. This information relies in the `User-Agent` header matching a list of mobile devices.
+To check a CSRF token, use `checkCsrfToken($token)`. See [CSRF protection](docs/%%version%%/forms-and-data/csrf-protection).

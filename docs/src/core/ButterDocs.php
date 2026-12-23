@@ -114,7 +114,7 @@ class ButterDocs
         $route = trim(mb_strtolower($_GET['route'] ?? ''));
 
         if (empty($route)) {
-            $startPoint = rtrim(get_config('start_point', 'README'), '.md');
+            $startPoint = preg_replace('/\.md$/i', '', get_config('start_point', 'README'));
             $file = 'docs/' . $this->version . '/' . $startPoint . '.md';
             $this->route = pathinfo($startPoint, PATHINFO_FILENAME);
         } else if ($route === 'search' && get_config('search', true)) {
@@ -122,7 +122,7 @@ class ButterDocs
             return $this->search();
         } else {
             $file = rtrim($route, '/');
-            $file = rtrim($file, '.md');
+            $file = preg_replace('/\.md$/i', '', $file);
             $this->route = $file;
             $file = 'docs/' . $this->version . '/' . $file . '.md';
         }
@@ -203,7 +203,7 @@ class ButterDocs
             }
 
             // Parse URL
-            $url = rtrim(explode('/', $key, 3)[2], '.md');
+            $url = preg_replace('/\.md$/i', '', explode('/', $key, 3)[2]);
 
             // Return results
             $matches[$key] = [
@@ -265,7 +265,7 @@ class ButterDocs
             $name = pathinfo($file, PATHINFO_FILENAME);
             if ($name == 'README') continue;
             $name = str_replace('-', ' ', ucfirst($name));
-            $link = rtrim(explode('/', $file, 3)[2], '.md');
+            $link = preg_replace('/\.md$/i', '', explode('/', $file, 3)[2]);
             $result .= '- [' . $name . '](' . $link . ")\n";
         }
 

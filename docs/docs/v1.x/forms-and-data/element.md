@@ -3,87 +3,133 @@
 [toc]
 
 ### Introduction
-Element is a Glowie generic object instance used to store and handle data. Basically everything data-related in Glowie will use an object of type `Element`. Here you'll find more about this class and how to work with it.
+Element is a generic Glowie object used to store and handle data. Basically everything data-related in Glowie uses an `Element`: the request data, route parameters, view parameters, database rows and models all share the same methods described here.
 
 ### Creating an Element
-To start an Element object, create a new instance of the `Glowie\Core\Element` class.
+To create an Element, create a new instance of the `Glowie\Core\Element` class, or use the `element()` helper. You can pass an associative array with the initial data.
 
 _Example_
 ```php
 use Glowie\Core\Element;
+
 $element = new Element();
+$element = Element::make(['name' => 'Glowie', 'version' => 1]);
+$element = element(['name' => 'Glowie']);
 ```
 
-Optionally, you can pass as the first argument of the constructor an associative array of data. By doing so, the `Element` object will fill its properties using the keys and values from this array.
+By default, only the first level of the array becomes the Element data. To convert nested associative arrays into Elements too, set the second parameter to `true`:
+
+```php
+$element = element(['user' => ['name' => 'Glowie']], true);
+echo $element->user->name; // Glowie
+```
 
 ### Storing data
-To store data in the Element, use `$element->set()`. The first parameter is the key for the data you are storing, and the second parameter its value. Values can be any type of variable.
+To store data in the Element, use `set()`. The first parameter is the key, and the second parameter is its value. Values can be of any type.
 
 _Example_
 ```php
-$element->set('name', 'Glowie'); # Stores "Glowie" value into "name" key
+$element->set('name', 'Glowie');
+
+// Dot notation creates nested arrays
+$element->set('address.city', 'Sao Paulo');
+
+// Sets many values at once
+$element->set(['name' => 'Glowie', 'version' => 1]);
 ```
 
-You can also use magic setters to store data as properties of the `Element` object.
+To store a key that contains dots without creating nested arrays, set the third parameter to `true`.
 
-_Example_
+You can also use magic properties or array syntax:
+
 ```php
 $element->name = 'Glowie';
+$element['name'] = 'Glowie';
 ```
 
 ### Retrieving data
-To retrieve data from the Element, use `$element->get()` passing the key for the data you are getting.
-
-The second parameter is an optional default value. If the key you provide does not exist, this function returns the default value you've set.
+To retrieve data, use `get()` with the key. The second parameter is an optional default value, returned if the key does not exist.
 
 _Example_
 ```php
-$name = $element->get('name'); # Returns "Glowie"
-$page = $element->get('page', 1); # Returns "1"
+$name = $element->get('name');
+$city = $element->get('address.city');
+$age = $element->get('age', 18); // 18 if "age" does not exist
 ```
 
-The same way as in `$element->set()`, you can also use magic getters to retrieve data as properties from the `Element` object.
+Magic properties and array syntax also work, returning `null` if the key does not exist:
 
-_Example_
 ```php
 $name = $element->name;
+$name = $element['name'];
 ```
 
-**Converting data**
-To retrieve the whole Element data as an associative array, use `$element->toArray()`.
-
-You can also convert the Element data to a JSON string with `$element->toJson()`.
+To get all the keys, use `keys()`.
 
 ### Checking for data
-If you want to check if some property is stored, use `$element->has()` along with the key you want to check. You can also use an array of keys to check for.
+To check if a key exists (and is not `null`), use `has()`. To check if it does not exist, use `missing()`. Both accept dot notation and arrays of keys.
 
-_Example_
 ```php
-$check = $element->has('name'); # Returns true
-```
+$element->has('name'); // true
+$element->missing('age'); // true
+isset($element->name); // true
 
-You can also use `isset()` function and the magic getter for the key you want to check.
+// Returns true if any of the keys exists
+$element->has(['name', 'age']);
 
-_Example_
-```php
-$check = isset($element->name);
+// Returns true if any of the keys is missing
+$element->missing(['name', 'age']);
 ```
 
 ### Removing data
-You can remove data from the Element by using `$element->remove()` along with the key for the data you want to remove. You can also use an array of keys to remove.
-
-_Example_
 ```php
-$element->remove('name'); # Removes "name" key and its data
-```
-
-You can also remove data using `unset()` function and the magic getter for the key you want to remove.
-
-_Example_
-```php
+// Removes a key
+$element->remove('name');
 unset($element->name);
+
+// Removes many keys
+$element->remove(['name', 'version']);
+
+// Keeps only some keys and removes everything else
+$element->only(['name', 'email']);
+
+// Removes all data
+$element->flush();
 ```
 
-To delete all data from an Element at once, use `$element->flush()`.
+> [!WARNING]
+> `only()` changes the Element itself. If you need a filtered copy, convert it first: `$element->toCollection()->only(['name'])`.
 
-If you want to delete all data from the Element, but keep some specific properties, use `$element->only()` passing and array of the keys you want to keep.
+### Iterating and counting
+Elements can be used in `foreach` loops and with `count()`:
+
+```php
+foreach ($element as $key => $value) {
+    echo "$key: $value";
+}
+
+echo count($element);
+```
+
+### Converting data
+```php
+$array = $element->toArray();
+$collection = $element->toCollection(); // see Collections
+$json = $element->toJson();
+echo $element; // prints as JSON
+```
+
+To dump the Element content for debugging (and stop the execution), use `$element->dump()`.
+
+### Validating data
+Elements can validate their own data. See [Data validation](docs/%%version%%/forms-and-data/data-validation).
+
+```php
+$element = element(['email' => 'contact@example.com']);
+
+if ($element->validate(['email' => ['required', 'email']])) {
+    // Valid
+} else {
+    $errors = $element->getValidator()->getErrors();
+}
+```

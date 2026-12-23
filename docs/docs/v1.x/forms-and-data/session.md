@@ -3,105 +3,142 @@
 [toc]
 
 ### Introduction
-A session is a way to store data temporarily in the web browser and then retrieve it dynamically between all pages in your application.
+HTTP is a stateless protocol: each request knows nothing about the previous ones. Sessions store information about the user across multiple requests, like the logged user, a shopping cart or messages to show in the next page.
 
-_Example:_ A user logs in into your application using its email and password. Using sessions you can store this information and automatically validate the login in each page without prompting the user again for the login data.
+Glowie uses the native PHP sessions, with secure settings applied automatically. Session data is stored in files on the server, and only the session ID is sent to the browser in a cookie.
 
-Usually, the session data is stored until the user closes the web browser. For storing data locally for longer times, use [Cookies](docs/%%version%%/forms-and-data/cookies).
+### Session configuration
+The session settings are in the `session` group of your [App configuration](docs/%%version%%/getting-started/app-configuration):
 
-Session data in Glowie can be managed using `Glowie\Core\Http\Session` class. You don't need to instantiate this class in a controller or middleware to work with it, simply use `$this->session` property to directly access the `Session` object.
+```php
+'session' => [
+    'name' => 'app_session',
+    'lifetime' => 120,
+    'gc_cleaning' => 50,
+    'path' => storage_path('session'),
+    'secure' => false,
+    'restrict' => true,
+    'same_site' => true
+],
+```
 
-**Note:** Session data persists through all instances for the whole application.
+> [!IMPORTANT]
+> The session path must exist and be writable by the web server user.
+
+To delete all session files, use `php firefly clear-session`. This logs out all your users.
+
+### Accessing the session
+In controllers and middlewares, use `$this->session`. Anywhere else, use the `session()` helper. Both return the same `Glowie\Core\Http\Session` instance.
+
+```php
+$this->session->set('name', 'Glowie');
+session()->set('name', 'Glowie');
+```
 
 ### Storing session data
-To store data in the session, use `$this->session->set()`. The first parameter is the key for the data you are storing, and the second parameter its value. Values can be any type of variable.
+To store data in the session, use `set()`. The first parameter is the key, and the second is the value. Values can be of any serializable type.
 
 _Example_
 ```php
-$this->session->set('name', 'Glowie'); # Stores "Glowie" value into "name" key
+$this->session->set('name', 'Glowie');
+
+// Dot notation creates nested arrays
+$this->session->set('cart.items', [1, 2, 3]);
+
+// Sets many values at once
+$this->session->set(['name' => 'Glowie', 'theme' => 'dark']);
 ```
 
-You can also use magic setters to store data as properties of the `Session` object.
-
-_Example_
-```php
-$this->session->name = 'Glowie';
-```
+Magic properties also work: `$this->session->name = 'Glowie';`.
 
 ### Retrieving session data
-To retrieve data from the session, use `$this->session->get()` passing the key for the data you are getting.
-
-The second parameter is an optional default value. If the key you provide does not exist, this function returns the default value you've set.
+To retrieve data, use `get()`. The second parameter is an optional default value.
 
 _Example_
 ```php
-$name = $this->session->get('name'); # Returns "Glowie"
-$page = $this->session->get('page', 1); # Returns "1"
-```
-
-The same way as in `$this->session->set()`, you can also use magic getters to retrieve data as properties from the `Session` object.
-
-_Example_
-```php
+$name = $this->session->get('name');
+$items = $this->session->get('cart.items', []);
 $name = $this->session->name;
 ```
 
-**Converting data**
-To retrieve the whole session data as an associative array, use `$this->session->toArray()`.
-
-You can also convert the session data to a JSON string with `$this->session->toJson()`.
-
 ### Checking for session data
-If you want to check if some property is stored, use `$this->session->has()` along with the key you want to check. You can also use an array of keys to check for.
-
-_Example_
 ```php
-$check = $this->session->has('name'); # Returns true
-```
-
-You can also use `isset()` function and the magic getter for the key you want to check.
-
-_Example_
-```php
-$check = isset($this->session->name);
+$this->session->has('name'); // true if the key exists
+$this->session->missing('name'); // true if the key does not exist
+isset($this->session->name);
 ```
 
 ### Removing session data
-You can remove data from the session by using `$this->session->remove()` along with the key for the data you want to remove. You can also use an array of keys to remove.
+```php
+// Removes a key
+$this->session->remove('name');
+
+// Removes many keys
+$this->session->remove(['name', 'cart.items']);
+
+// Keeps only some keys
+$this->session->only(['user_id']);
+
+// Removes all session data
+$this->session->flush();
+```
+
+### Flash data
+Sometimes you need to store data to use it only once, usually in the next request, like a success message after saving a form. This is called **flash data**.
+
+To store flash data, use `setFlash()`. To retrieve it, use `getFlash()`, with an optional default value. As soon as the data is retrieved, it is deleted from the session.
 
 _Example_
 ```php
-$this->session->remove('name'); # Removes "name" key and its data
+$this->session->setFlash('message', 'Profile updated!');
+
+// In the next request
+$message = $this->session->getFlash('message'); // "Profile updated!"
+$message = $this->session->getFlash('message'); // null, already deleted
 ```
 
-You can also remove data using `unset()` function and the magic getter for the key you want to remove.
+You can also flash data directly in a response, using `withFlash()`, `withMessage()`, `withError()` and `withInputs()`. See [Response](docs/%%version%%/basic-application-modules/response#flashing-data).
 
-_Example_
 ```php
-unset($this->session->name);
+return back()->withMessage('Profile updated!');
 ```
 
-To delete all data from an session at once, use `$this->session->flush()`.
+### Encrypted data
+To store sensitive values encrypted with your application keys, use `setEncrypted()` and `getEncrypted()`. Only strings can be encrypted.
 
-If you want to delete all data from the session, but keep some specific properties, use `$this->session->only()` passing and array of the keys you want to keep.
-
-### Session flash data
-If you want to, you can store temporary data in the session in order to use it just a single time in the next request. This is called **flash data**.
-
-In order to store session flash data, use `$this->session->setFlash()` along with the key for the data you are storing as the first paramenter, and its value as the second.
-
-To retrieve session flash data, use `$this->session->getFlash()` along with the key for the data you are getting. The second parameter is an optional default value. If the key you provide does not exist, this function returns the default value you've set.
-
-As soon as the data is retrieved once, it is deleted from the session.
-
-_Example_
 ```php
-$this->session->setFlash('name', 'Glowie'); # Stores "Glowie" value into "name" key
-$name = $this->session->getFlash('name'); # Returns "Glowie"
-$name = $this->session->getFlash('name'); # Returns null, flash data was already deleted
+$this->session->setEncrypted('api_token', $token);
+$token = $this->session->getEncrypted('api_token');
 ```
 
-### Persisting session data
-If you want to persist the current session data to a long-life cookie (see [Cookies](docs/%%version%%/forms-and-data/cookies)), use `$this->session->persist()` method, passing the expire time in seconds.
+### Session ID
+```php
+$id = $this->session->getId();
 
-To delete the cookie with the persisted session data, use `$this->session->flushPersistent()`. This also deletes the whole session data.
+// Generates a new session ID, keeping the data
+$newId = $this->session->regenerateId();
+```
+
+> [!TIP]
+> Regenerate the session ID whenever the user privileges change, like after login, to prevent session fixation attacks. The [Authenticator](docs/%%version%%/extra/authentication) already does this for you.
+
+### Persisting the session
+By default, the session cookie expires when the browser is closed. To keep the session alive for longer (like a "remember me" option), use `persist()`, passing the expiration time in seconds. You can use the `Cookies` constants.
+
+```php
+use Glowie\Core\Http\Cookies;
+
+$this->session->persist(Cookies::EXPIRES_DAY * 30);
+```
+
+To remove the persistent cookie and clear the session, use `flushPersistent()`.
+
+> [!NOTE]
+> The session files are still deleted by the garbage collector after `session.lifetime` seconds without use. Increase this setting if you persist sessions for long periods.
+
+### Converting session data
+```php
+$array = $this->session->toArray();
+$collection = $this->session->toCollection();
+$json = $this->session->toJson();
+```

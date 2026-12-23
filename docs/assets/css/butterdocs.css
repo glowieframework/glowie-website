@@ -62,6 +62,7 @@ section.edit {
     position: fixed;
     right: 0;
     top: 30px;
+    z-index: 40;
 }
 
 section.edit a {
@@ -227,6 +228,7 @@ section.content code.hljs .btn-copy-code i.fas:before {
 
 section.content table {
     width: 100%;
+    margin: 10px 0 20px 0;
 }
 
 section.content table thead th {
@@ -389,7 +391,7 @@ section.not-found a i {
 
 .markdown-alert {
     padding: 0.1px 1rem;
-    margin-bottom: 16px;
+    margin: 20px 0 16px 0;
     color: inherit;
     border-left: 0.25em solid #888;
     height: fit-content;

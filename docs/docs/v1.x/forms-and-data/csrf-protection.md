@@ -1,72 +1,149 @@
-# CSRF Protection
+# CSRF & CORS
 
 [toc]
 
 ### Introduction
-**Cross-Site Request Forgery** (CSRF) is a type of malicious attack when an untrusted source can make a request to your application and take actions when the user is authenticated, exploiting the current active session in your application.
+**Cross-Site Request Forgery** (CSRF) is an attack where an untrusted website makes a request to your application on behalf of an authenticated user, exploiting their active session.
 
-_Example:_ Your application has a route that changes a user's password. This route is protected through an authentication middleware, that validates if the user is logged in by comparing the [Session](docs/%%version%%/forms-and-data/session) data related to that user. If your user has already logged in into your application, a malicious website can make a request to this route from another source and change its password by exploiting this vulnerability. Since the session has already been started, the malicious script will bypass the authentication middleware and gain access to your application.
+_Example:_ Your application has a route that changes the user's password, protected by an authentication middleware. If the user is logged in, a malicious website can send a request to this route from another source and change the password, since the session is already active.
 
-Glowie has a built-in way to protect your application from untrusted sources and grant that all incoming requests are really comming from your own application.
+Glowie has a built-in way to protect your application and ensure that requests really come from your own application.
+
+### How it works
+Glowie generates a unique random token for each user session. Every form or request that changes data must send this token, and the `ValidateCsrfToken` [middleware](docs/%%version%%/basic-application-modules/middlewares) checks it. A malicious website cannot know this token, so its requests are blocked with a **419 Page Expired** error.
+
+The middleware also accepts requests whose `Sec-Fetch-Site` header is `same-origin` or `same-site`. Modern browsers send this header automatically, and other websites cannot fake it.
 
 ### Protecting forms
-Whenever a user makes the first request to your application, Glowie will generate a unique token for the current session. So, anytime you define a `POST` form in your application, you must include this token as a hidden field named `_token` and the corresponding token as its value. To retrieve the current token, use the static `Util::csrfToken()` method.
+Include the token in your forms as a hidden field named `_token`. With [Skeltch](docs/%%version%%/extra/skeltch), use `{ csrf_field }`:
 
 _Example_
 **view**
 ```html
-<form action="user/save" method="post">
-    <input type="hidden" name="_token" value="<?php echo Util::csrfToken(); ?>">
+<form action="{ route('user-save') }" method="post">
+    { csrf_field }
 
-    <!--- your form fields ... -->
+    <!-- your form fields ... -->
     <input type="password" name="password">
 </form>
 ```
 
-Now, in the route that processes this form, add the `ValidateCsrfToken` [Middleware](docs/%%version%%/basic-application-modules/middlewares). This middleware comes by default with every Glowie installation in the `app/middlewares` folder.
+Without Skeltch, get the token with the `csrf_token()` helper (or `Util::csrfToken()`):
+
+```html
+<input type="hidden" name="_token" value="<?php echo csrf_token(); ?>">
+```
+
+Now, add the `ValidateCsrfToken` middleware to the route that processes this form. This middleware comes with every Glowie installation, in the `app/middlewares` folder.
 
 _Example_
 **Routes.php**
 ```php
 use Glowie\Controllers\User;
 use Glowie\Middlewares\ValidateCsrfToken;
-Rails::addProtectedRoute('user/save', ValidateCsrfToken::class, User::class, 'save');
+
+Rails::addRoute('user/save', User::class, 'save', 'post')->middleware(ValidateCsrfToken::class);
 ```
 
-Whenever a request to this route is received, the middleware will compare the previously generated token with the received token from the form. If both token matches, the request is sent to your application. If not, it will respond with a 403 Forbidden error and the request is blocked.
+When the route receives a request, the middleware compares the session token with the token received. If they match, the request continues. If not, it is blocked with a **419 Page Expired** error (or a JSON error, if the request expects JSON).
 
-If your route needs to have other middlewares, be sure to use the `ValidateCsrfToken` middleware first.
+If your route has other middlewares, put `ValidateCsrfToken` first:
 
-_Example_
 ```php
-use Glowie\Controllers\User;
 use Glowie\Middlewares\Authenticate;
 use Glowie\Middlewares\ValidateCsrfToken;
 
 Rails::addProtectedRoute('user/save', [ValidateCsrfToken::class, Authenticate::class], User::class, 'save');
 ```
 
-### Protecting other requests
-If you need to protect other kind of requests besides `POST` forms, you can also pass the CSRF token as a header named `X-CSRF-TOKEN`.
+> [!TIP]
+> The middleware only checks requests that can change data (POST, PUT, PATCH and DELETE). `GET`, `HEAD` and `OPTIONS` requests are always allowed, so you can apply it to a whole group of routes with `Rails::protected()`.
 
-When working with AJAX, you can store the token in a `<meta>` tag:
+### Protecting AJAX requests
+For AJAX requests, send the token in a header named `X-CSRF-TOKEN`. Store it in a `<meta>` tag in your layout:
 
 ```html
-<meta name="csrf_token" content="<?php echo Util::csrfToken(); ?>">
+<meta name="csrf-token" content="{ csrf }">
 ```
 
-Then retrieve it through Javascript with:
+Then read it with JavaScript and send it with your requests:
 
 ```js
-var token = document.querySelector('meta[name="csrf_token"]').getAttribute('content');
+const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+fetch('/user/save', {
+    method: 'POST',
+    headers: {
+        'X-CSRF-TOKEN': token,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ name: 'Glowie' })
+});
 ```
 
-If you are using jQuery, you can setup the header automatically to all requests using:
+If you are using jQuery, you can set up the header for all requests:
 
 ```js
 $.ajaxSetup({
     headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf_token"]').attr('content')
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
 });
 ```
+
+### Excluding URIs
+Some routes must receive requests from other websites, like payment webhooks. To skip the CSRF check for them, add their URIs to the `$ignore` property of the middleware. Use `*` as a wildcard.
+
+```php
+class ValidateCsrfToken extends Middleware
+{
+
+    protected $ignore = [
+        'webhooks/*'
+    ];
+
+    // ...
+}
+```
+
+### Checking tokens manually
+To validate a token yourself, use the `checkCsrfToken()` method of the request:
+
+```php
+if (!$this->request->checkCsrfToken($this->post->_token ?? '')) {
+    abort(419);
+}
+```
+
+### CORS
+**Cross-Origin Resource Sharing** (CORS) defines which other websites can make requests to your application from a browser, like a frontend app hosted in another domain calling your API.
+
+Glowie applies the CORS headers to every response automatically, based on the `cors` group of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+
+```php
+'cors' => [
+    'enabled' => true,
+    'allowed_methods' => ['*'],
+    'allowed_origins' => ['*'],
+    'allowed_headers' => ['*'],
+    'exposed_headers' => [],
+    'max_age' => 0,
+    'allow_credentials' => true
+],
+```
+
+| Setting | Header |
+| --- | --- |
+| `allowed_methods` | `Access-Control-Allow-Methods` |
+| `allowed_origins` | `Access-Control-Allow-Origin` |
+| `allowed_headers` | `Access-Control-Allow-Headers` |
+| `exposed_headers` | `Access-Control-Expose-Headers` |
+| `max_age` | `Access-Control-Max-Age` |
+| `allow_credentials` | `Access-Control-Allow-Credentials` |
+
+Browsers send a **preflight** `OPTIONS` request before some cross-origin requests. Glowie answers them automatically with a `204 No Content` response and the CORS headers, without reaching your routes. When there is a list of allowed origins, the request origin is checked against it.
+
+> [!IMPORTANT]
+> In production, replace the `*` wildcard in `allowed_origins` with the exact domains that can access your application, like `['https://app.example.com']`.
+
+To disable the CORS headers, set `cors.enabled` to `false`.

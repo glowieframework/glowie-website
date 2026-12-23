@@ -2,275 +2,326 @@
 
 [toc]
 
-Firefly is Glowie's command line tool. This tool is suited to help you increase your workflow speed and have access to several Glowie utilities.
+### Introduction
+**Firefly** is the Glowie command-line tool. It helps you create files, manage the database, run queues and scheduled tasks, and run your own custom commands.
 
-To run Firefly, from your console navigate to the application root folder and run:
+To use it, open a terminal in the root folder of your project and run:
+
+```plaintext
+php firefly
+```
+
+To see the list of all available commands (including your application and plugin commands), use:
 
 ```plaintext
 php firefly help
 ```
 
-This will give you a list of all available commands from Firefly.
-
 ### Using commands and arguments
-When running a Firefly command, you must type in `php firefly` followed by the command you want to use. Each command can have optional arguments, that passes options to the command itself.
+Commands are called with their name. Arguments with values use two dashes and an equal sign. Options (flags) without values use one or two dashes.
 
-To use an argument, write two hyphens (`--`) followed by the argument name, an equal sign and the value you want to pass. You can use multiple arguments separating them by spaces.
-
-**Note:** You cannot use spaces inside argument names or values.
-
-_Example_
 ```plaintext
-php firefly create-controller --name=MyController
+php firefly create-controller --name=Products
+php firefly create-controller --name=Products -resource
+php firefly migrate --steps=2
 ```
 
-**Outside the command line**
-If you want to use any Firefly command from outside the command line (e.g: from a controller or middleware) you can use the static `Firefly::call()` method.
+> [!NOTE]
+> Argument names are case-insensitive. Values with spaces must be wrapped in quotes, like `--name="My value"`.
 
-The first parameter is the command you want to call, and the second (optional) is an associative array with the arguments you want to pass, with each argument name being the key of the array.
+If a required argument is missing, most commands ask for it interactively.
 
-_Example_
-```php
-use Glowie\Core\CLI\Firefly;
-Firefly::call('create-controller', ['name' => 'MyController']);
-```
+Some global options work with any command:
+
+| Option | Description |
+| --- | --- |
+| `-locked` | Prevents the command from running if another instance of it is already running. |
+| `-no-ansi` | Disables colors and effects in the output. |
+
+### Project commands
+| Command | Description |
+| --- | --- |
+| `init` | Initializes the project: creates the `.env` file, generates the secret keys and sets folder permissions. |
+| `shine --host --port` | Starts the local development server (default `localhost:8080`). |
+| `sandbox` | Starts the interactive mode (REPL). |
+| `down` | Puts the application under [maintenance mode](docs/%%version%%/extra/maintenance-mode). |
+| `up` | Removes the application from maintenance mode. |
+| `routes --order` | Prints a list of all application [routes](docs/%%version%%/basic-application-modules/routes). |
+| `version` | Displays the current Glowie version. |
+| `help` | Displays the list of commands. |
 
 ### Local development server
-Firefly has the ability to run a local PHP development server in order to test Glowie locally without having Apache installed. To run this server, use:
+To quickly test your application, Firefly can start the PHP built-in web server:
 
 ```plaintext
 php firefly shine
 ```
 
-Optional arguments for this command are:
+Then open `http://localhost:8080` in your browser. You can change the host and port:
 
-- `--host` - The hostname or IP address to use in the server. Defaults to `localhost`.
-- `--port` - The port to use in the server. Defaults to `8080`.
+```plaintext
+php firefly shine --host=0.0.0.0 --port=8000
+```
 
-To access your application, open http://localhost:8080 (or another host/port you've chosen) in your browser. Remember that this is only a testing server, **never use it in production**.
-
-Also remember that the local development server does not come with any database server, so you must run it at your own.
+> [!WARNING]
+> This server is meant for development only. Do not use it in production.
 
 ### Interactive mode
-Firefly has a built-in REPL environment for testing and sandboxing PHP code in real time without the need to run a web server. To enter this mode, use:
+The sandbox lets you run PHP code directly in the console, with your application loaded. It is great to test models, helpers and other code quickly.
 
 ```plaintext
 php firefly sandbox
 ```
 
+```plaintext
+sandbox >> \Glowie\Models\Users::make()->count()
+>> 10
+sandbox >> $user = \Glowie\Models\Users::make()->find(1)
+sandbox >> $user->name
+>> Glowie
+```
+
+In the sandbox:
+
+- The result of the last command is stored in `$__`, and the last exception in `$__e`.
+- Blocks with curly braces can be typed in multiple lines.
+- Commands between backticks run in the system shell, like `` `ls -la` ``.
+- `ls` lists the defined variables, `history` lists the previous commands (both accept `--grep=text`), `exception` shows the last exception, `clear` (or `cls`) clears the screen, and `quit` (or `exit`) ends the session.
+
+Class aliases are available to save typing, like `Kraken`, `Model`, `Collection`, `Rails`, `Cache` and `Validator`. Add your own (like your models) in the `sandbox.alias` setting of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+
+```php
+'sandbox' => [
+    'alias' => [
+        // ...
+        'Users' => \Glowie\Models\Users::class
+    ]
+]
+```
+
 ### Clearing temporary files
-To clear your application temporary files, use one of the following commands:
+| Command | Description |
+| --- | --- |
+| `clear-cache` | Clears the compiled views cache folder. |
+| `clear-session` | Deletes all session files (logs out all users). |
+| `clear-logs` | Deletes the error log files. |
+| `clear-queue --name -success -pending -failed` | Clears the [queue](docs/%%version%%/extra/queues) jobs. |
 
+### Keys and environment
+| Command | Description |
+| --- | --- |
+| `generate-keys` | Regenerates `APP_KEY`, `APP_TOKEN` and `MAINTENANCE_KEY` in the `.env` file. |
+| `encrypt-env --key` | Encrypts the `.env` file into `.env.encrypted`. |
+| `decrypt-env --key` | Decrypts `.env.encrypted` back to `.env`. |
+| `test-database --connection` | Tests a [database connection](docs/%%version%%/forms-and-data/databases). |
+
+> [!WARNING]
+> Regenerating the keys invalidates all encrypted data, sessions and logins.
+
+### Generator commands
+Firefly creates files for you, already with the correct namespace and structure:
+
+| Command | Creates |
+| --- | --- |
+| `create-controller --name -resource` | A [controller](docs/%%version%%/basic-application-modules/controllers). Use `-resource` for a resource controller. |
+| `create-middleware --name` | A [middleware](docs/%%version%%/basic-application-modules/middlewares). |
+| `create-model --name --table --primary -migration -uuid -timestamps -softdeletes` | A [model](docs/%%version%%/forms-and-data/models), optionally with its migration. |
+| `create-migration --name` | A [migration](docs/%%version%%/extra/migrations). |
+| `create-cache-migration` | A migration for the [cache](docs/%%version%%/extra/cache) table. |
+| `create-queue-migration` | A migration for the [queue](docs/%%version%%/extra/queues) table. |
+| `create-job --name` | A [queue job](docs/%%version%%/extra/queues). |
+| `create-service --name` | A [service](docs/%%version%%/extra/services). |
+| `create-language --name` | A [language file](docs/%%version%%/extra/internationalization). |
+| `create-command --name` | A custom command. |
+| `create-schedule-command` | The command to run [scheduled tasks](docs/%%version%%/extra/task-scheduling). |
+
+_Example_
 ```plaintext
-php firefly clear-cache
+php firefly create-model --name=Products -migration
 ```
 
-Clears the `app/storage/cache` folder. This will clear all [Skeltch](docs/%%version%%/extra/skeltch) prerendered views cache. Performance may be affected.
+### Database commands
+| Command | Description |
+| --- | --- |
+| `migrate --steps --path` | Applies the pending migrations. |
+| `migrate-fresh --connection --steps --path` | Drops all tables and runs all migrations from scratch. |
+| `migrations` | Shows the status of the migrations. |
+| `rollback --steps --path` | Rolls back the last applied migrations. |
+| `squash --connection` | Squashes the applied migrations into a schema file (MySQL only). |
 
-```plaintext
-php firefly clear-session
-```
+See [Migrations](docs/%%version%%/extra/migrations) for more information.
 
-Clears all stored sessions in `app/storage/session` folder. This will logout all users and flush all session data from your application.
+### Queue and schedule commands
+| Command | Description |
+| --- | --- |
+| `queue --name -bail` | Processes the pending jobs of the queue. |
+| `queue-watch --name --interval -bail` | Keeps processing the queue every few seconds. |
+| `schedule-work` | Runs the scheduled tasks every minute. |
 
-```plaintext
-php firefly clear-log
-```
+See [Queues](docs/%%version%%/extra/queues) and [Task scheduling](docs/%%version%%/extra/task-scheduling).
 
-Clears the `app/storage/error.log` file.
-
-### Testing the database connection
-If you want to test the database connection for the current environment, use:
-
-```plaintext
-php firefly test-database
-```
-
-### Creating controllers
-In order to create a new controller for your application, use:
-
-```plaintext
-php firefly create-controller --name=MyController
-```
-
-The `--name` argument is required, which is the name for your controller.
-
-### Creating language files
-In order to create a new language file for your application, use:
-
-```plaintext
-php firefly create-language --name=pt
-```
-
-The `--name` argument is required, which is the name for your language.
-
-### Creating middlewares
-In order to create a new middleware for your application, use:
-
-```plaintext
-php firefly create-middleware --name=MyMiddleware
-```
-
-The `--name` argument is required, which is the name for your middleware.
-
-### Creating models
-In order to create a new model for your application, use:
-
-```plaintext
-php firefly create-model --name=MyModel
-```
-
-The `--name` argument is required, which is the name for your model.
-
-There are also the following optional arguments:
-
-- `--table` - The model table name. Defaults to the model name in snake case.
-- `--primary` - The table primary key name. Defaults to `id`.
-- `--timestamps` - Handle timestamp fields in the model. Defaults to `true`.
-- `--created` - Table created at field name. Defaults to `created_at`.
-- `--updated` - Table updated at field name. Defaults to `updated_at`.
-
-### Creating and running migrations
-See [Migrations](docs/%%version%%/extra/migrations) to understand how to work with migrations using Firefly.
+### Plugin commands
+| Command | Description |
+| --- | --- |
+| `publish -force` | Publishes the files of your [plugins](docs/%%version%%/extra/plugins) to the application folder. Use `-force` to overwrite existing files. |
 
 ### Custom commands
-You can create your own commands to use in Firefly in order to work with Glowie modules to handle data or perform any other tasks from the CLI interface.
+You can create your own commands to automate tasks of your application. A command is a PHP class in the `Glowie\Commands` namespace, stored in the `app/commands` folder.
 
-**Creating the command**
-A custom command is a simple PHP file with a command class in `Glowie\Commands` namespace stored in `app/commands` folder.
-
-From Firefly itself you can use the following command to create a new custom command:
+To create a new command, use:
 
 ```plaintext
-php firefly create-command --name=MyCommand
+php firefly create-command --name=SendReport
 ```
 
-The command file must have the **exact same name** as the command class.
-
-This is the default snippet for a command file:
+This is the default snippet for a command:
 
 ```php
 <?php
-    namespace Glowie\Commands;
 
-    use Glowie\Core\CLI\Command;
+namespace Glowie\Commands;
 
-    class MyCommand extends Command{
+use Glowie\Core\CLI\Command;
 
-        /**
-         * The command script.
-         */
-        public function run(){
-            // This method is required
-        }
+class SendReport extends Command
+{
 
+    protected $description = 'Description not provided';
+
+    protected $signature = null;
+
+    protected $locked = false;
+
+    public function run()
+    {
+        // Create something awesome
     }
-
-?>
+}
 ```
 
-**The command script**
-Every command class **must have** a public `run()` method. This method will be what your command does when it runs.
+- `$description` is shown in the `help` command.
+- `$signature` is a text with the accepted arguments, also shown in the `help` command, like `--user --date -force`.
+- `$locked` prevents the command from running twice at the same time when `true`.
+- `run()` is called when the command runs. It is required.
 
-_Example_
-```php
-<?php
-    namespace Glowie\Commands;
+To run the command, use its name in kebab-case:
 
-    use Glowie\Core\CLI\Command;
-
-    class MyCommand extends Command{
-
-        /**
-         * The command script.
-         */
-        public function run(){
-            $this->print('Hello world!');
-        }
-
-    }
-
-?>
-```
-
-**Running a custom command**
-To run a custom command, use `php firefly` followed by your command name.
-
-_Example_
 ```plaintext
-php firefly my-command
+php firefly send-report --user=10 -force
 ```
 
-Command names will be parsed to **PascalCase** in order to match the command class name.
+Commands in subfolders use a namespace: the `Glowie\Commands\Reports\Daily` class (`app/commands/Reports/Daily.php`) runs as `php firefly reports:daily`.
 
-_Example:_ `hello-world` command will match the `HelloWorld` class.
+A new Glowie project already comes with a sample `Quote` command:
 
-**Printing data in the console**
-To print a message to the console from your command, use `$this->print()` method.
-
-The first parameter is the text you want to print, and the second is an optional break option. If you pass `false` as the second parameter, the message will not have a line break at the end.
-
-_Example_
-```php
-$this->print('This is my message');
-```
-
-There are some aliases to this method that changes the color of the text that will be printed. Parameters are the same for all of them:
-
-- `$this->success()` - Prints a success text, in green.
-- `$this->fail()` - Prints a failure text, in red.
-- `$this->warning()` - Prints a warning text, in yellow.
-- `$this->info()` - Prints an info text, in blue.
-- `$this->error()` - Prints an error text, with red background and black text.
-
-If you want to print blank lines in the console, use `$this->line()` method, passing the number of lines you want to print as the first parameter. Defaults to a single line.
-
-_Example_
-```php
-$this->line(3); # Prints 3 blank lines in the console
-```
-
-**Working with user input**
-To ask the user for inputting a value, use `$this->input()` method.  The first parameter is an optional message to prompt to the user. The second is an optional default value for the input.
-
-This method returns the input value as a string, or the default one if the user leave it blank.
-
-_Example_
-```php
-$name = $this->input('What is your name?', 'Glowie');
-```
-
-**Working with arguments**
-To retrieve an argument value from your command, use `$this->getArg()` method. The first parameter is the argument name to get, and the second is an optional default value. If the argument was not passed, the default value will be returned.
-
-_Example_
-**CLI**
 ```plaintext
-php firefly my-command --name=Glowie
+php firefly quote
 ```
 
-**command script**
+#### Reading arguments
 ```php
-$name = $this->getArg('name'); # returns "Glowie"
+public function run()
+{
+    // Gets an argument, with an optional default value
+    $user = $this->getArg('user', 1);
+
+    // Gets an argument or asks for it interactively
+    $date = $this->argOrInput('date', 'Report date: ', date('Y-m-d'));
+
+    // Gets an argument or throws an error if missing
+    $email = $this->argOrFail('email');
+
+    // Checks if an argument was given
+    $this->hasArg('user');
+
+    // Checks if an option (flag) was given
+    $force = $this->hasOption('force');
+
+    // Gets an argument as a boolean
+    $notify = $this->getBool('notify', true);
+
+    // Gets all arguments as a Collection
+    $args = $this->getArgs();
+}
 ```
 
-If you want to retrieve all arguments passed with your command, use `$this->getArgs()` method. This method will return an associative array with each key being the argument name.
-
-**Argument fallback**
-If you want to retrieve an argument value, but in case it was not passed and you want to ask the user for the value, use `$this->argOrInput()` method.
-
-The first parameter is the argument name to retrive. The second parameter is an optional message to prompt to the user. The third is an optional default value for the input.
-
-If the argument was not passed, the user will be prompted to input the value. If the user leave it blank, the default value will be returned.
-
-_Example_
+#### Printing output
 ```php
-$name = $this->argOrInput('name', 'What is your name?');
+$this->print('Normal text');
+$this->info('Information'); // cyan
+$this->success('It worked!'); // green
+$this->warning('Be careful'); // yellow
+$this->fail('Something failed'); // red, stops the command
+$this->error('Critical error'); // red background, stops the command
+$this->line(2); // prints empty lines
+$this->dump($variable); // dumps a variable and stops
+$this->clearScreen();
 ```
 
-If you want to retrieve an argument value or throw an exception if it was not provided, use the `$this->argOrFail()` method passing the argument name to check.
+`fail()` and `error()` exit with the code `127` by default. Pass another code as the second parameter, or `null` to keep running.
 
-_Example_
+**Tables**
+
 ```php
-$name = $this->argOrFail('name');
+$this->table(['ID', 'Name'], [
+    [1, 'Glowie'],
+    [2, 'Firefly']
+]);
 ```
+
+**Progress bars**
+
+```php
+$total = count($items);
+
+foreach ($items as $i => $item) {
+    // ...
+    $this->progress($i + 1, $total);
+}
+
+$this->progress(false); // clears the bar
+```
+
+**Colors and effects**
+Use markup tags to format the output:
+
+```php
+$this->print('<color="green">Green text</color> and <bg="red">red background</bg>');
+$this->print('<b>Bold</b>, <i>italic</i>, <u>underline</u> and <dim>dimmed</dim>');
+```
+
+Available colors: `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `gray` and `default`, or a number from the 256-color palette, like `<color="208">`. Other tags: `<b>`, `<i>`, `<u>`, `<dim>`, `<blink>`, `<rev>` (inverted colors) and `<hidden>`.
+
+There are also static helpers: `self::color($text, 'green')`, `self::bg($text, 'red')`, `self::bold($text)`, `self::italic($text)`, `self::underline($text)`, `self::hidden($text)` and `self::padding($text, 2, 1)`.
+
+#### Asking for input
+```php
+$name = $this->input('What is your name? ', 'Guest');
+$password = $this->inputPassword('Password: ');
+
+if ($this->confirm('Do you want to continue?', true)) {
+    // ...
+}
+
+// Returns the chosen value (or key, for associative arrays), or null
+$color = $this->select(['red' => 'Red', 'blue' => 'Blue'], 'Choose a color:');
+```
+
+#### Other methods
+```php
+$this->wait(500); // waits 500 milliseconds
+$this->call('clear-cache'); // calls another command
+$this->call('send-report', ['user' => 10], true); // with arguments, silently
+```
+
+#### Calling commands from your application
+You can call any command from your code, like a controller or a job, using `Firefly::call()`:
+
+```php
+use Glowie\Core\CLI\Firefly;
+
+Firefly::call('clear-cache', [], true);
+Firefly::call('migrate', ['steps' => 1]);
+```
+
+The third parameter disables the command output. For options without a value (like `-force`), pass an empty string as the value: `Firefly::call('publish', ['force' => ''])`.

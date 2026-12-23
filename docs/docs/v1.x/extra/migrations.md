@@ -3,142 +3,180 @@
 [toc]
 
 ### Introduction
-A migration is a way to version control your application database. When working with migrations you can ensure that every developer that will work with your app has the same database structure, avoiding errors and tracking database changes.
+Migrations are like a version control for your database. Each migration is a PHP class that describes a change to the database structure (like creating a table or adding a column) and how to undo it. With migrations, your whole team, and every server, can build the same database structure with a single command.
+
+Migrations use [Skeleton](docs/%%version%%/extra/skeleton), the Glowie schema builder, to change the database structure.
 
 ### Creating migrations
-A migration is a simple PHP file with a migration class in `Glowie\Migrations` namespace stored in `app/migrations` folder.
-
-From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to create a new migration:
+Migrations are stored in the `app/migrations` folder, in the `Glowie\Migrations` namespace. To create a new migration, use:
 
 ```plaintext
-php firefly create-migration --name=MyMigration
+php firefly create-migration --name=CreatePostsTable
 ```
 
-**Migration name conventions**
-Migrations run in numeric order, so it's important that your migration classes have the following class name structure: **mYYYY_MM_DD_HHIISS_MigrationName**, with the timestamp that the migration was created prepended to the migration name. This ensures that migrations will run in correct order from the oldest one to the latest one.
+The file name gets a timestamp prefix, like `m2025_01_31_120000_CreatePostsTable.php`. Migrations run in the order of their names, so the oldest ones run first.
 
-_Example:_ `m2021_07_05_210000_MyMigration`
+> [!TIP]
+> When creating a [model](docs/%%version%%/forms-and-data/models), use the `-migration` option to create a migration for its table at the same time: `php firefly create-model --name=Posts -migration`.
 
-When creating migrations from [Firefly](docs/%%version%%/extra/cli) CLI, the timestamp is prepended automatically, so you don't need to write it.
-
-The migration file must also have the **exact same name** as the migration class.
-
-This is the default snippet for a migration file:
+This is the default snippet for a migration:
 
 ```php
 <?php
-    namespace Glowie\Migrations;
 
-    use Glowie\Core\Database\Migration;
+namespace Glowie\Migrations;
 
-    class m2021_07_05_210000_MyMigration extends Migration{
+use Glowie\Core\Database\Migration;
+use Glowie\Core\Database\Skeleton;
+use Glowie\Core\Database\Kraken;
 
-       /**
-        * Runs the migration.
-        * @return bool Returns true on success or false on errors.
-        */
-       public function run(){
-           // This method is required
-       }
+class m2025_01_31_120000_CreatePostsTable extends Migration
+{
 
-       /**
-        * Rolls back the migration.
-        * @return bool Returns true on success or false on errors.
-        */
-       public function rollback(){
-           // This method is required
-       }
+    protected $database = 'default';
 
+    public function init()
+    {
+        //
     }
 
-?>
+    public function run()
+    {
+        // Create something awesome
+    }
+
+    public function rollback()
+    {
+        // Create something awesome
+    }
+}
 ```
 
-### Migration script
-Every migration class **must have** a public `run()` method. This is the method where your migration logics run when the migration is applied.
+### Migration structure
+A migration has two required methods:
 
-Returning `true` or `false` from this method is optional, but we recommend to use it to tell if the migration was run successfully or not.
+- `run()` applies the changes to the database.
+- `rollback()` undoes the changes made by `run()`.
 
-**Rollback**
-Opposite to that, the migration class **must also have** a public `rollback()` method. This is the method that undoes what the `run()` method does, this means, it rolls back the modifications that your migration did.
+Inside them, you have:
 
-Returning `true` or `false` from this method is also optional, but we recommend to use it to tell if the migration was rolled back successfully or not.
+- `$this->forge` - a [Skeleton](docs/%%version%%/extra/skeleton) instance, to change the database structure.
+- `$this->db` - a [Kraken](docs/%%version%%/forms-and-data/query-builder) instance, to change data.
 
-**Database instance**
-From your migration, you can use the property `$this->db` to directly access an instance of [Kraken](docs/%%version%%/forms-and-data/query-builder) query builder and interact with your application database.
+The `$database` property sets the [database connection](docs/%%version%%/forms-and-data/databases) used by the migration. The optional `init()` method runs before the migration.
 
 _Example_
 ```php
-<?php
-    namespace Glowie\Migrations;
+public function run()
+{
+    return $this->forge->table('posts')
+        ->id()
+        ->foreignIdFor(\Glowie\Models\Users::class)
+        ->createColumn('title', Skeleton::TYPE_STRING, 255)
+        ->createColumn('slug', Skeleton::TYPE_STRING, 255)->unique('slug')
+        ->createNullableColumn('content', Skeleton::TYPE_TEXT)
+        ->createColumn('views', Skeleton::TYPE_INTEGER_UNSIGNED, null, 0)
+        ->createTimestamps()
+        ->createSoftDeletes()
+        ->ifNotExists()
+        ->create();
+}
 
-    use Glowie\Core\Database\Migration;
-
-    class m2021_07_05_210000_MyMigration extends Migration{
-
-       /**
-        * Runs the migration.
-        * @return bool Returns true on success or false on errors.
-        */
-       public function run(){
-           // Create a database table named "users" if it does not exists yet
-           return $this->db->query(
-               'CREATE TABLE IF NOT EXISTS users(
-                    email VARCHAR(255) NOT NULL,
-                    password VARCHAR(255) NOT NULL
-               )');
-       }
-
-       /**
-        * Rolls back the migration.
-        * @return bool Returns true on success or false on errors.
-        */
-       public function rollback(){
-           // Delete the database table named "users" if exists
-           return $this->db->query('DROP TABLE IF EXISTS users');
-       }
-
-    }
-
-?>
+public function rollback()
+{
+    return $this->forge->table('posts')
+        ->ifExists()
+        ->drop();
+}
 ```
 
+You can also change data in migrations, like populating a table:
+
+```php
+public function run()
+{
+    $this->db->table('categories')->insert([
+        ['name' => 'News'],
+        ['name' => 'Tutorials']
+    ]);
+}
+
+public function rollback()
+{
+    $this->db->table('categories')->whereIn('name', ['News', 'Tutorials'])->delete();
+}
+```
+
+> [!TIP]
+> The `init()` method runs before the database connection is created, so you can also set the connection there, like `$this->database = config('queue.connection');`.
+
 ### Running migrations
-In order to run pending migrations from your application, from [Firefly](docs/%%version%%/extra/cli) CLI use the following command:
+To apply all pending migrations, use:
 
 ```plaintext
 php firefly migrate
 ```
 
-This will apply all migrations that were not applied yet, following the order from the oldest one to the latest one.
+To apply only a number of migrations, use `--steps`. To apply a single migration, give its file name (without the extension) with `--path`:
 
-If you want to specify how many migrations you want to apply, you can use the optional `--steps` argument.
-
-_Example_
 ```plaintext
 php firefly migrate --steps=1
+php firefly migrate --path=m2025_01_31_120000_CreatePostsTable
 ```
 
-**The migrations table**
-To track which migrations were applied in your current database version, Glowie will create a table named `migrations` in your database. This table stores the name and date of every migration run. We do not recommend editing this table since it may cause errors while working with migrations.
+Applied migrations are stored in a table (named `migrations` by default, see the `migrations.table` setting), created automatically in each connection. Each migration runs only once.
+
+To see which migrations were applied and which are pending, use:
+
+```plaintext
+php firefly migrations
+```
 
 ### Rolling back migrations
-If you want to rollback what a migration did, from [Firefly](docs/%%version%%/extra/cli) CLI use the following command:
+To undo the last applied migration, use:
 
 ```plaintext
 php firefly rollback
 ```
 
-This will rollback the latest migration applied to its previous state.
-
-If you want to rollback another number of migrations, you can use the optional `--steps` argument.
+To undo more migrations, use `--steps`, or `--steps=all` to undo all of them. You can also roll back a single migration with `--path`:
 
 ```plaintext
-php firefly rollback --steps=2
+php firefly rollback --steps=3
+php firefly rollback --steps=all
+php firefly rollback --path=m2025_01_31_120000_CreatePostsTable
 ```
 
-To rollback all migrations, use `all` in the `--steps` argument.
+### Fresh migrations
+To drop **all tables** of a connection and run all migrations again from scratch, use:
 
 ```plaintext
-php firefly rollback --steps=all
+php firefly migrate-fresh
+php firefly migrate-fresh --connection=reports
+```
+
+> [!CAUTION]
+> This is a destructive command that deletes all your data. It asks for confirmation before running. Never use it in production.
+
+### Squashing migrations
+After some time, your application may have hundreds of migrations. You can squash the applied migrations of a connection into a single SQL schema file:
+
+```plaintext
+php firefly squash
+php firefly squash --connection=reports
+```
+
+This creates the `app/migrations/<connection>.sql` file with the current database structure, and **deletes** the applied migration files. When you run `php firefly migrate` in a new empty database, the schema file is applied first, and then the remaining migrations.
+
+> [!NOTE]
+> Squashing is available only for MySQL connections. Commit the schema file to your source control.
+
+### Built-in migrations
+A new Glowie project comes with migrations to create the `users` table, populate it with a sample user, and create the `queue` table for [queues](docs/%%version%%/extra/queues). You can change or delete them as you need.
+
+There are also commands to create migrations for framework features:
+
+```plaintext
+php firefly create-queue-migration
+php firefly create-cache-migration
 ```

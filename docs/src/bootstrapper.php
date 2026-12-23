@@ -23,6 +23,15 @@ require_once(__DIR__ . '/core/ButterDocs.php');
 // Include the global configuration file
 $config = require_once(__DIR__ . '/../config.php');
 
+// Set error reporting
+if (!empty($config['error_debug']) && $config['error_debug'] === true) {
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+} else {
+    error_reporting(0);
+    ini_set('display_errors', 0);
+}
+
 // Unleash ButterDocs!
 $app = new ButterDocs($config);
 $app->unleash();

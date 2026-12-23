@@ -1021,10 +1021,18 @@ class ParsedownExtended extends ParsedownExtra
     protected function blockQuoteContinue($Line, array $Block)
     {
         if (isset($Block['alert']) && $Block['alert']) {
+            // A blank line ends the alert
+            if (isset($Block['interrupted'])) {
+                return null;
+            }
+
             if (preg_match('/^>[ ]?(.*)/', $Line['text'], $matches)) {
                 $Block['content'][] = $matches[1];
-                return $Block;
+            } else {
+                $Block['content'][] = $Line['text'];
             }
+
+            return $Block;
         }
 
         if (preg_match('/^>[ ]?(.*)/', $Line['text'], $matches)) {
@@ -1047,17 +1055,22 @@ class ParsedownExtended extends ParsedownExtra
     {
         if (isset($Block['alert']) && $Block['alert']) {
             $alertContent = implode("\n", $Block['content']);
+            $alertType = $Block['alertType'];
+            $alertTitle = $Block['alertTitle'];
 
-            return [
+            // Keep the block metadata (type, interrupted...) so Parsedown can continue parsing correctly
+            unset($Block['alert'], $Block['alertType'], $Block['alertTitle'], $Block['content']);
+
+            return $Block + [
                 'element' => [
                     'name' => 'div',
-                    'attributes' => ['class' => "markdown-alert markdown-alert-{$Block['alertType']}"],
+                    'attributes' => ['class' => "markdown-alert markdown-alert-{$alertType}"],
                     'handler' => 'elements',
                     'text' => [
                         [
                             'name' => 'p',
                             'attributes' => ['class' => 'markdown-alert-title'],
-                            'text' => $Block['alertTitle'],
+                            'text' => $alertTitle,
                         ],
                         [
                             'name' => 'p',

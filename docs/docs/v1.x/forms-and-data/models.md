@@ -3,406 +3,540 @@
 [toc]
 
 ### Introduction
-A model is a way to interact with your database tables in an object-oriented way. Each model corresponds to a table from your database. Within the model you can find some methods to retrieve, update and delete data from the table very easily, surpassing the needs of relying on [Kraken](docs/%%version%%/forms-and-data/query-builder) query builder all the time.
+Models are the layer of your application that works with the database. Each model represents a database table and has methods to retrieve, create, update and delete its rows, besides handling timestamps, soft deletes, type casting, mutators and relationships.
+
+Models extend the [Kraken query builder](docs/%%version%%/forms-and-data/query-builder), so all the query builder methods are also available in them.
 
 ### Creating models
-Creating a model for your application is extremely easy. A model is a simple PHP file with a model class in `Glowie\Models` namespace stored in `app/models` folder.
+A model is a PHP class in the `Glowie\Models` namespace, stored in the `app/models` folder, extending `Glowie\Core\Database\Model`.
 
-From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to create a new model:
+From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to create a new model. It asks for the table name, primary key and the optional features:
 
 ```plaintext
-php firefly create-model --name=MyModel
+php firefly create-model --name=Posts
 ```
 
-The model file must have the **exact same name** as the model class.
+You can skip the questions with arguments and options, and also create a [migration](docs/%%version%%/extra/migrations) for the table:
 
-This is the default snippet for a model file:
+```plaintext
+php firefly create-model --name=Posts --table=posts --primary=id -timestamps -softdeletes -uuid -migration
+```
+
+The model file must have the **exact same name** as the model class. This is the default snippet for a model:
 
 ```php
 <?php
-    namespace Glowie\Models;
 
-    use Glowie\Core\Database\Model;
+namespace Glowie\Models;
 
-    class MyModel extends Model{
+use Glowie\Core\Database\Model;
 
-       // Model methods and properties here
+class Posts extends Model
+{
 
+    protected $_table = 'posts';
+
+    protected $_database = 'default';
+
+    protected $_primaryKey = 'id';
+
+    protected $_uuid = false;
+
+    protected $_fields = [];
+
+    protected $_updatable = [];
+
+    protected $_attributes = [];
+
+    protected $_casts = [
+        'created_at' => 'date',
+        'updated_at' => 'date',
+        'deleted_at' => 'date'
+    ];
+
+    protected $_mutators = [];
+
+    protected $_timestamps = false;
+
+    protected $_dateFormat = 'Y-m-d H:i:s';
+
+    protected $_softDeletes = false;
+
+    protected $_createdField = 'created_at';
+
+    protected $_updatedField = 'updated_at';
+
+    protected $_deletedField = 'deleted_at';
+
+    public function init()
+    {
+        //
     }
-
-?>
+}
 ```
+
+### Using a model
+Create an instance with `new` or with the static `make()` method:
+
+```php
+use Glowie\Models\Posts;
+
+$posts = new Posts();
+$posts = Posts::make();
+
+$all = Posts::make()->all();
+```
+
+> [!TIP]
+> A model instance keeps its query state until the query runs. Create a new instance (with `make()`) for each new query.
 
 ### Model properties
-Each model can have its own properties that defines how your model will handle data.
+All model settings are protected properties of the class.
 
-**Model table**
-The table property specifies which database table corresponds to your model. By default, a **snake_case** version of your model class name will be used.
+**Table**
+`$_table` is the name of the database table. If empty, the snake_case plural form of the class name is used (the `Post` model uses the `posts` table).
 
-_Example:_ `HelloWorld` model table by default will be `hello_world`.
+**Database**
+`$_database` is the name of the [database connection](docs/%%version%%/forms-and-data/databases) used by the model. Defaults to `default`.
 
-If you want to manually set the model table, use the protected `$_table` property.
+**Primary key**
+`$_primaryKey` is the name of the primary key column. Defaults to `id`.
 
-_Example_
+**UUID**
+If `$_uuid` is `true`, a new ordered UUID is generated as the primary key when creating rows. To change how the IDs are generated, override the `generateId()` method.
+
+**Fields**
+`$_fields` is an array of the columns to retrieve in `find()` and `all()` queries. If empty, all columns are retrieved. Useful to hide columns like passwords.
+
 ```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Model table name.
-         * @var string
-         */
-        protected $_table = 'table_name';
-
-    }
-
-?>
+protected $_fields = ['id', 'name', 'email'];
 ```
 
-**Model database**
-If you want to connect your model to another database of your application, pass its identifier (from your database settings in `app/config/Config.php`) in the protected `$_database` property.
+**Updatable fields**
+`$_updatable` is an array of the columns that can be filled in `create()` and `update()` operations. Other columns are ignored. If empty, all columns can be filled. This protects your table from unwanted fields sent by users (mass assignment).
 
-_Example_
 ```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Model database connection name (from your app configuration).
-         * @var string
-         */
-        protected $_database = 'external';
-
-    }
-
-?>
+protected $_updatable = ['name', 'email', 'password'];
 ```
 
-**Model primary key**
-By default, Glowie assumes that your model table has a primary key named `id`. If you want to set a different column name for the primary key, use the protected `$_primaryKey` property.
+**Initial attributes**
+`$_attributes` is an associative array with the initial data of the model entity (see [Model entities](#model-entities)).
 
-_Example_
 ```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Table primary key name.
-         * @var string
-         */
-        protected $_primaryKey = 'email';
-
-    }
-
-?>
+protected $_attributes = ['status' => 'draft'];
 ```
 
-**Model fields**
-The fields property specifies which columns from your table can be retrieved through the model. By default, all fields from the table will be accepted. If you want to manually set this fields, use the protected `$_fields` property as an array of field names.
+**Timestamps**
+If `$_timestamps` is `true`, the model fills the `created_at` column when creating rows, and the `updated_at` column when creating or updating rows. Change the column names with `$_createdField` and `$_updatedField`, and the date format with `$_dateFormat`.
 
-_Example_
+> [!IMPORTANT]
+> Timestamp columns must be of a date type, like `DATETIME`.
+
+**Soft deletes**
+If `$_softDeletes` is `true`, deleted rows are not removed from the table. Instead, the `deleted_at` column is filled with the deletion date, and the row is hidden from queries (see [Soft deletes](#soft-deletes)). Change the column name with `$_deletedField`.
+
+**Initializer**
+The `init()` method is called when the model is created. Use it to define [relationships](#relationships) or any other setup.
+
+### Retrieving rows
+**Finding by primary key**
+`find()` returns the row with the given primary key, or `null` if it does not exist:
+
 ```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Table retrievable fields.
-         * @var array
-         */
-        protected $_fields = ['name', 'email', 'password'];
-
-    }
-
-?>
+$post = Posts::make()->find(1);
+echo $post->title;
 ```
 
-**Model updatable fields**
-The updatable property specifies which columns from your table can be updated or inserted through the model. By default, all fields from the table will be accepted. If you want to manually set this fields, use the protected `$_updatable` property as an array of field names.
+**Finding by other columns**
+`findBy()` returns the first row matching a column, or many columns:
 
-_Example_
 ```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Table updatable fields.
-         * @var array
-         */
-        protected $_updatable = ['name', 'password'];
-
-    }
-
-?>
-```
-
-**Initial model attributes**
-When you initialize a Model entity, its attributes come empty. You can pass an associative array to the protected `$_attributes` property to set the initial values you want.
-
-_Example_
-```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Initial model attributes.
-         * @var array
-         */
-        protected $_attributes = [
-            'is_admin' => 0,
-            'status' => 'Offline'
-        ];
-
-    }
-
-?>
-```
-
-**Model timestamps**
-If your model table has timestamp fields, Glowie will autofill this fields with your row creation and update data whenever the model is updated. This setting comes disabled by default, but if you want to enable it, pass a `true` value to the protected `$_timestamps` property.
-
-_Example_
-```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Handle timestamp fields.
-         * @var bool
-         */
-        protected $_timestamps = true;
-
-    }
-
-?>
-```
-
-By default, the columns named `created_at` and `updated_at` will be used. If you want to change this column names, use both protected `$_createdField` and `$_updatedField` properties.
-
-**Important!** Fields must be of type `DATETIME`.
-
-_Example_
-```php
-<?php
-    namespace Glowie\Models;
-
-    use Glowie\Core\Database\Model;
-
-    class MyModel extends Model{
-
-        /**
-         * Handle timestamp fields.
-         * @var bool
-         */
-        protected $_timestamps = true;
-
-        /**
-         * **Created at** field name (if timestamps enabled).
-         * @var string
-         */
-        protected $_createdField = 'date_created';
-
-        /**
-         * **Updated at** field name (if timestamps enabled).
-         * @var string
-         */
-        protected $_updatedField = 'date_updated';
-
-    }
-
-?>
-```
-
-### Retrieving model data
-In order to retrieve a single row from the model table, use the `$model->find()` method passing the value for the model primary key you want to find. This method will return the first row that matches the primary key value as an [Element](docs/%%version%%/forms-and-data/element) or `null` if no matching row is found.
-
-_Example_
-```php
-use Glowie\Models\Users;
-$model = new Users();
-$user = $model->find(1); // Returns first row with primary key = "1"
-```
-
-If you want to find a row by other column value instead of the primary key, use the `$model->findBy()` method. The first parameter is the field name, and the second the value to match.
-
-_Example_
-```php
-use Glowie\Models\Users;
-$model = new Users();
-$user = $model->findBy('email', 'glowie@gabrielsilva.dev.br'); // Returns first row with email field = "glowie@gabrielsilva.dev.br"
-```
-
-You can also use an associative array of fields/values to match from the table.
-
-_Example_
-```php
-use Glowie\Models\Users;
-$model = new Users();
-$user = $model->findBy([
-    'email' => 'glowie@gabrielsilva.dev.br',
-    'enabled' => 1
-]);
+$user = Users::make()->findBy('email', 'contact@example.com');
+$user = Users::make()->findBy(['email' => 'contact@example.com', 'active' => true]);
 ```
 
 **Retrieving all rows**
-If you want to retrieve all rows from the model table at once, use the `$model->all()` method. This will return an array with each row as an [Element](docs/%%version%%/forms-and-data/element).
+`all()` returns a [Collection](docs/%%version%%/extra/collections) with all rows. `allBy()` returns all rows matching a column, or many columns:
 
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$users = $model->all(); // Returns all rows
+$posts = Posts::make()->all();
+$published = Posts::make()->allBy('status', 'published');
+$filtered = Posts::make()->allBy(['status' => 'published', 'category_id' => [1, 2, 3]]);
 ```
 
-You can also use the `$model->allBy()` to return all rows that match a field/value pair.
+**Latest and oldest**
+If timestamps are enabled, `latest()` and `oldest()` return all rows ordered by the creation date:
 
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$users = $model->allBy([
-    'enabled' => 1
+$posts = Posts::make()->latest();
+```
+
+**Using the query builder**
+Since models extend Kraken, you can build any query and finish it with `all()`, `find()`, `fetchAll()` or `fetchRow()`:
+
+```php
+$posts = Posts::make()
+    ->where('status', 'published')
+    ->where('views', '>', 100)
+    ->orderByDesc('created_at')
+    ->limit(10)
+    ->all();
+```
+
+**Magic methods**
+You can call `where`, `orWhere`, `findBy`, `findAndFillBy`, `allBy` and `dropBy` followed by the column name in PascalCase:
+
+```php
+$user = Users::make()->findByEmail('contact@example.com');
+$posts = Posts::make()->whereStatus('published')->orWhereStatus('featured')->all();
+$posts = Posts::make()->allByCategoryId(5);
+```
+
+**Pagination and aggregates**
+`paginate()`, `count()`, `sum()`, `max()`, `min()`, `avg()`, `exists()` and `doesntExist()` work like in the [query builder](docs/%%version%%/forms-and-data/query-builder), and respect soft deletes.
+
+```php
+$result = Posts::make()->where('status', 'published')->paginate($page, 10);
+$total = Users::make()->count();
+```
+
+Rows are returned as `DbRow` objects, which are [Elements](docs/%%version%%/forms-and-data/element), with [casts](#casting) and [relationships](#relationships) applied.
+
+### Creating rows
+`create()` inserts a new row and returns its primary key (the generated UUID, if enabled):
+
+```php
+$id = Posts::make()->create([
+    'title' => 'Hello world',
+    'content' => 'My first post'
 ]);
 ```
 
-If your model is handling timestamp fields (see above), you can retrieve all rows ordering by the latest created ones with `$model->latest()` or the oldest with `$model->oldest()`. These methods use the **created at** field value to order rows.
+Mutators and timestamps are applied, and only the `$_updatable` fields are saved.
 
-_Example_
+**Find or create**
+`findOrCreate()` finds a row matching the first array. If it does not exist, it is created with both arrays merged. The row is returned:
+
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$users = $model->latest(); // Returns all rows ordering by the created at field, descending
-$users = $model->oldest(); // Returns all rows ordering by the created at field, ascending
+$tag = Tags::make()->findOrCreate(['name' => 'php'], ['color' => 'blue']);
 ```
 
-If you pass a `true` option as the first parameter of any of these methods, each row will be returned as an associative array instead of an Element.
+### Updating rows
+`update()` updates the rows matching the current query:
 
-### Creating model data
-In order to insert a new row in the model table, use the `$model->create()` method. This method receives an associative array with the key being the column name and the value the field value to insert.
-
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$users->create([
-    'name' => 'Glowie'
-    'email' => 'glowie@gabrielsilva.dev.br'
-]);
+Posts::make()->where('id', 1)->update(['title' => 'New title']);
+Posts::make()->whereStatus('draft')->update(['status' => 'published']);
 ```
-
-If the model creation is done successfully, this method returns `true`.
 
 **Update or create**
-There is also the `$model->updateOrCreate()` method, which checks if a row matches the primary key value in the data. If so, the row is updated with the data provided, otherwise a new row is created. This method also receives an associative array with the key being the column name and the value the field value to insert.
+`updateOrCreate()` updates the row if the data contains an existing primary key. Otherwise, a new row is created:
 
-**Note:** When using this method, ensure that the primary key field is included in the data array. Otherwise, the model cannot check if the row already exists, so the row will only be created.
-
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$users->updateOrCreate([
-    'id' => 1,
-    'name' => 'Glowie'
-    'email' => 'glowie@gabrielsilva.dev.br'
-]);
+Posts::make()->updateOrCreate(['id' => 1, 'title' => 'New title']);
 ```
 
-### Deleting model data
-Use the `$model->drop()` method to delete a row from the model table. The first parameter is the primary key value of the row you want to drop. The first row that matches the primary key value will be deleted from the table.
+`updateOrCreateBy()` finds a row matching the first array and updates it with the second array. If it does not exist, it is created with both arrays merged:
 
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$users->drop(1); // Deletes first row with primary key = "1"
+Settings::make()->updateOrCreateBy(['key' => 'theme'], ['value' => 'dark']);
 ```
 
-### Advanced data handling
-Every model extends [Kraken](docs/%%version%%/forms-and-data/query-builder) query builder. This means you can use Kraken's methods from the model instance to handle data in an advanced way. See Kraken documentation to learn more.
+### Deleting rows
+`drop()` deletes the rows with the given primary key (or an array of keys), or the rows matching the current query. `dropBy()` deletes the rows matching a column:
 
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$user = $model->select('password')
-              ->where('email', 'test@lorem.com')
-              ->where('status', 1)
-              ->fetchRow();
+Posts::make()->drop(1);
+Posts::make()->drop([1, 2, 3]);
+Posts::make()->where('status', 'spam')->drop();
+Posts::make()->dropBy('user_id', 10);
 ```
 
-### Using the model entity data
-Besides using the model methods to interact with your database table, you can use the model instance as an entity that persists data to the database.
+### Soft deletes
+When soft deletes are enabled, `drop()` and `dropBy()` only fill the `deleted_at` column, and the deleted rows are hidden from all queries.
 
-This means you can use the model as an object representing a row, and use its properties as values from this row.
-
-**Filling the model entity**
-After retrieving a row from the table, you can use the `$model->fill()` method to fill the model object itself with the values fetched from the database. This method receives an [Element](docs/%%version%%/forms-and-data/element) or an associative array relating the row fields and values to fill the entity data.
-
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$userRow = $model->find(1); // Returns first row with primary key = "1"
-$model->fill($userRow); // Fills the model entity with the row data
+// Includes deleted rows in a query
+$post = Posts::make()->find(1, true);
+$posts = Posts::make()->all(true);
+$posts = Posts::make()->withDeleted()->where('user_id', 10)->all();
+
+// Gets only the deleted rows
+$trash = Posts::make()->getDeleted();
+
+// Restores deleted rows
+Posts::make()->restore(1);
+Posts::make()->restore([1, 2, 3]);
+
+// Deletes a row permanently
+Posts::make()->drop(1, true);
+
+// Permanently deletes all soft deleted rows
+Posts::make()->purge();
 ```
 
-**Interacting with the model entity**
-After filling the model entity, you are now able to interact with the row data as properties from the model object.
+### Model entities
+A model instance can also represent a single row, like an object you can change and save. This is called the model **entity**.
 
-_Example_
+**Filling the entity**
+Use `fill()` with an array, or `findAndFill()` / `findAndFillBy()` to fill the entity with a row from the database:
+
 ```php
-$name = $model->name; // Returns the row "name" field value
-$email = $model->email; // Returns the row "email" field value
+$post = Posts::make();
+$post->findAndFill(1);
+
+$user = Users::make();
+$user->findAndFillBy('email', 'contact@example.com');
+
+// Or pass the data to the constructor
+$post = Posts::make(['title' => 'Hello world']);
 ```
 
-You can also use the methods `$model->get()`, `$model->set()`, `$model->has()` or any other methods as described in [Element](docs/%%version%%/forms-and-data/element), directly from the model instance.
+`findAndFill()` returns `false` if the row does not exist.
 
-**Saving model entity data**
-If you make any changes to the model entity properties and want to save them into the table, use the `$model->save()` method. This method will use the `updateOrCreate()` logic (see above), but the data will be retrieved from the model entity properties.
+**Interacting with the entity**
+Models work like [Elements](docs/%%version%%/forms-and-data/element), so you can read and change the data as properties:
 
-**Note:** If you want to update an existing row, do not forget to include the primary key in the data, if not previously filled by the `$model->fill()` method.
-
-_Example_
 ```php
-$model->name = 'Gabriel'; // Stores "Gabriel" into field "name" in the model entity
-$model->save(); // Updates the row in the table with the new name
+echo $post->title;
+$post->title = 'New title';
+$post->set('content', 'New content');
+$id = $post->getPrimary();
 ```
 
-You can also save entities that were not previously filled from the database. In this case, the row will be created with the new entity data.
+**Saving the entity**
+`save()` creates the row if it does not exist yet, or updates it if the entity has a primary key. It returns the primary key of the row.
 
-_Example_
 ```php
-use Glowie\Models\Users;
-$model = new Users();
-$model->name = 'Test'; // Stores "Test" into field "name" in the model entity
-$model->email = 'test@lorem.com'; // Stores "test@lorem.com" into field "email" in the model entity
-$model->save(); // Creates the new row with the entity data
+$post = Posts::make();
+$post->title = 'Hello world';
+$post->save(); // inserts
+
+$post->title = 'Hello again';
+$post->save(); // updates
+```
+
+> [!WARNING]
+> `save()` sends all the entity fields to the database, and the mutators run again on all of them. The `password` mutator skips values that are already hashed, so saving an entity filled from the database does not hash the password again.
+
+**Other entity methods**
+
+```php
+$post->isDirty(); // true if any field was changed since the entity was filled
+$post->isDirty('title'); // true if the "title" field was changed
+$post->isPristine(); // the opposite of isDirty()
+$post->reset(); // discards the changes
+$post->refresh(); // reloads the data from the database
+$post->destroy(); // deletes the row (use destroy(true) to force when soft deleting)
+$copy = $post->clone(); // a copy without the primary key and timestamps
+```
+
+### Casting
+Casts convert the column values when rows are retrieved. Set the `$_casts` property with the column name as the key and the cast type as the value. You can also use an array of casts for a column.
+
+```php
+protected $_casts = [
+    'is_admin' => 'boolean',
+    'options' => 'array',
+    'price' => 'decimal:2',
+    'published_at' => 'date',
+    'secret' => 'encrypted'
+];
+```
+
+| Cast | Result |
+| --- | --- |
+| `array` | Decodes a JSON string into an array. |
+| `collection` | Decodes a JSON string into a [Collection](docs/%%version%%/extra/collections). |
+| `json` / `element` | Decodes a JSON string into an [Element](docs/%%version%%/forms-and-data/element). |
+| `set` or `set:limit` | Splits a comma-separated string into an array. |
+| `decimal:places` | Rounds the number to the given decimal places. |
+| `bool` / `boolean` | Converts to a boolean. |
+| `date` | Converts to a `DateTime` object. |
+| `date:format` | Formats the date with the given format, like `date:d/m/Y`. |
+| `timestamp` / `timestamp:format` | Converts a Unix timestamp to a `DateTime` object, or formats it. |
+| `encrypted` / `encrypted:token` | Decrypts the value with your application keys. |
+| `serialized` | Unserializes the value. |
+| `base64` | Decodes a Base64 string. |
+| `nullable` | Converts empty values to `null`. |
+| `callback:method` | Calls a method of the model with the value and uses its return. |
+| `int`, `float`, `string`... | Any [PHP type](https://php.net/manual/en/function.settype.php). |
+
+`null` values are not cast. The timestamp and soft delete columns are converted to `DateTime` objects automatically, unless they have a cast.
+
+```php
+protected $_casts = [
+    'name' => 'callback:formatName'
+];
+
+public function formatName($value)
+{
+    return ucwords($value);
+}
+```
+
+To disable casting in a query, use `withoutCasting()`. Use `withCasting()` to enable it again.
+
+### Mutators
+Mutators convert the values **before** they are saved in `create()`, `update()` and `save()`. Set the `$_mutators` property with the column name as the key and the mutator as the value.
+
+```php
+protected $_mutators = [
+    'password' => 'password',
+    'options' => 'json',
+    'secret' => 'encrypted'
+];
+```
+
+| Mutator | Result |
+| --- | --- |
+| `json` | Encodes the value as JSON. |
+| `password` / `hash` | Hashes the value with `password_hash()`. You can give the algorithm, like `password:2y`. |
+| `encrypted` / `encrypted:token` | Encrypts the value with your application keys. |
+| `serialized` | Serializes the value. |
+| `date:in,out` | Converts a date from the `in` format to the `out` format. |
+| `timestamp` / `timestamp:format` | Converts a date (or `DateTime`) to a Unix timestamp. |
+| `round:places` | Rounds the number. |
+| `base64` | Encodes the value with Base64. |
+| `nullable` | Converts empty values to `null`. |
+| `callback:method` | Calls a method of the model with the value and saves its return. |
+
+`DateTime` objects in the timestamp columns are formatted automatically with `$_dateFormat`.
+
+> [!TIP]
+> Combine casts and mutators to work with the same type in both directions, like `json` mutator with `array` cast, or `encrypted` mutator with `encrypted` cast.
+
+To disable mutators in a query, use `withoutMutation()`. Use `withMutation()` to enable it again.
+
+### Relationships
+Relationships connect your models. Define them in the `init()` method of the model, then load them with `withRelations()`. Relationships are loaded with one extra query per relationship, no matter how many rows are retrieved.
+
+**One to one**
+`hasOne()` defines that each row has one related row in another model:
+
+```php
+class Users extends Model
+{
+    public function init()
+    {
+        // profiles.user_id = users.id
+        $this->hasOne(Profiles::class);
+    }
+}
+```
+
+**One to many**
+`hasMany()` defines that each row has many related rows:
+
+```php
+class Users extends Model
+{
+    public function init()
+    {
+        // posts.user_id = users.id
+        $this->hasMany(Posts::class);
+    }
+}
+```
+
+**Inverse relationships**
+`belongsTo()` defines that each row belongs to a row of another model:
+
+```php
+class Posts extends Model
+{
+    public function init()
+    {
+        // posts.user_id = users.id
+        $this->belongsTo(Users::class);
+    }
+}
+```
+
+**Many to many**
+`belongsToMany()` connects two models through a pivot table:
+
+```php
+class Posts extends Model
+{
+    public function init()
+    {
+        // pivot table "posts_tags" with "post_id" and "tag_id" columns
+        $this->belongsToMany(Tags::class);
+    }
+}
+```
+
+Each related row receives a `pivot` property with the pivot table row. To use a model for the pivot table instead, chain `withPivot(PostsTags::class)`.
+
+**Has through**
+`hasOneThrough()` and `hasManyThrough()` reach a model through an intermediate model:
+
+```php
+class Countries extends Model
+{
+    public function init()
+    {
+        // countries -> users (country_id) -> posts (user_id)
+        $this->hasManyThrough(Posts::class, Users::class);
+    }
+}
+```
+
+**Names and keys**
+By default, relationships are named after the related model (`profile` for `hasOne`, `posts` for `hasMany`), and the foreign keys follow the `singular_model_primary` pattern (`user_id`). You can customize them:
+
+```php
+$this->hasOne(Profiles::class, 'owner_id', 'details');
+$this->hasMany(Posts::class, 'author_id', 'articles');
+$this->belongsTo(Users::class, 'author_id', 'author');
+$this->belongsToMany(Tags::class, 'post_tag', 'post_id', 'tag_id', 'tags');
+$this->hasManyThrough(Posts::class, Users::class, 'country_id', 'user_id', 'posts');
+```
+
+The last parameter of each method is a function to modify the related query:
+
+```php
+$this->hasMany(Posts::class, null, 'published_posts', function ($model) {
+    $model->where('status', 'published')->orderByDesc('created_at');
+});
+```
+
+**Loading relationships**
+Relationships are not loaded until you call `withRelations()`. Without parameters, all relationships are loaded. You can also give the names of the relationships to load:
+
+```php
+$users = Users::make()->withRelations()->all();
+$user = Users::make()->withRelations(['posts', 'profile'])->find(1);
+
+foreach ($user->posts as $post) {
+    echo $post->title;
+}
+```
+
+The `withRelations()` names support:
+
+```php
+// Only some columns of the related model (include the key columns)
+Users::make()->withRelations(['posts:id,user_id,title'])->all();
+
+// Nested relationships of the related model
+Users::make()->withRelations(['posts.comments'])->all();
+
+// A function to modify the related query
+Users::make()->withRelations([
+    'posts' => function ($model) {
+        $model->where('status', 'published');
+    }
+])->all();
+```
+
+To disable relationships again, use `withoutRelations()`.
+
+### Model information
+```php
+Posts::make()->getTable(); // "posts"
+Posts::make()->getPrimaryName(); // "id"
+Posts::make()->isRetrievable('password'); // checks $_fields
+Posts::make()->isUpdatable('title'); // checks $_updatable
 ```

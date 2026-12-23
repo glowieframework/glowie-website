@@ -3,187 +3,388 @@
 [toc]
 
 ### Introduction
-After installing Glowie into your server, you must configure your application before starting.
+After installing Glowie, you should configure your application before starting. Glowie configuration is split into two layers:
+
+- The **environment config** (`.env`), with settings and secrets that change from one environment to another.
+- The **config file** (`app/config/Config.php`), with general settings shared between all environments.
 
 ### Environment config
-In the root folder of your project, you need to copy `.env.example` to `.env`. This is the file where your application settings for the current environment are stored. Each environment should have its own `.env` file, as some settings may change from one to another.
+In the root folder of your project there is a `.env` file. This is where the settings for the current environment are stored. Each environment (your machine, staging, production...) should have its own `.env` file, as some settings change from one to another.
 
-**Important!** This is the **only** file where you should store all your application sensitive data, like database passwords and encryption keys. You should not commit this file to your application source control.
-
-From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to make this initial setup automatically:
+If the file does not exist yet, copy `.env.example` to `.env`, or let [Firefly](docs/%%version%%/extra/cli) do it for you (it also generates the secret keys):
 
 ```plaintext
 php firefly init
 ```
 
-Anywhere in your application you can retrieve an environment config by using `Env::get()` method, passing the configuration key you want to retrieve.
+> [!IMPORTANT]
+> This is the **only** file where you should store your application sensitive data, like database passwords and encryption keys. You should not commit this file to your application source control.
+
+The file uses a simple `KEY=value` syntax. Lines starting with `#` are comments.
+
+```plaintext
+# Current environment name and URL
+APP_ENV="development"
+APP_URL="http://127.0.0.1"
+APP_DEBUG=true
+```
+
+Values are parsed as follows:
+
+- `true` and `false` become booleans, and `null` becomes `null`.
+- Values wrapped in single or double quotes have the quotes removed.
+- Anything else is returned as a string. Cast numbers when needed, like `(int) env('DB_PORT')`.
+
+If a variable is already defined in the server environment (for example, set by Docker or your hosting panel), the server value takes precedence over the `.env` file.
+
+#### Default environment variables
+
+| Key | Description |
+| --- | --- |
+| `APP_ENV` | Current environment name. Use `development` locally to enable [dev plugins](docs/%%version%%/extra/plugins). |
+| `APP_URL` | Your application URL. Used when generating URLs from the CLI. |
+| `APP_DEBUG` | Shows detailed error pages when `true`. **Always** set it to `false` in production. |
+| `APP_MAINTENANCE` | Puts the application under [maintenance mode](docs/%%version%%/extra/maintenance-mode). |
+| `APP_KEY` / `APP_TOKEN` | Secret keys used by [encryption](docs/%%version%%/extra/encryption), sessions and authentication. |
+| `MAINTENANCE_KEY` | Secret key to bypass the maintenance mode. |
+| `DB_DRIVER` | Default database driver: `mysql`, `pgsql`, `sqlite` or `sqlsrv`. |
+| `DB_HOST`, `DB_PORT` | Database server address and port. |
+| `DB_USERNAME`, `DB_PASSWORD` | Database credentials. |
+| `DB_DATABASE` | Database name. |
+
+#### Retrieving environment variables
+Anywhere in your application you can retrieve an environment variable using the `env()` helper, passing the key you want to retrieve. You can pass an optional default value as the second parameter, which is returned if the key does not exist.
 
 _Example_
 ```php
-use Glowie\Core\Env;
-$value = Env::get('my_config');
+$debug = env('APP_DEBUG', false);
 ```
 
-You can also pass an optional default value as the second parameter, and this value will be returned if the key you provide does not exist in the current environment.
+The same can be done with the `Env` class, which is available globally (no `use` statement needed):
 
-If you want to check if an environment setting is available, use `Env::has()`. Also, you can set a environment configuration during runtime by using `Env::set()` method.
+```php
+$debug = Env::get('APP_DEBUG', false);
+
+// Checks if a variable exists
+if (Env::has('APP_KEY')) {
+    // ...
+}
+
+// Checks if a variable does not exist
+if (Env::missing('APP_KEY')) {
+    // ...
+}
+
+// Sets a variable during runtime (it is not saved to the file)
+Env::set('MY_VAR', 'value');
+```
+
+> [!TIP]
+> Avoid calling `env()` directly in your controllers or models. Read environment variables inside your config file and use `config()` in your code instead. This keeps all settings in one place.
+
+#### Encrypting the environment file
+If you need to store your environment file in source control or share it safely, you can encrypt it. This creates an `.env.encrypted` file and prints the decryption key:
+
+```plaintext
+php firefly encrypt-env
+```
+
+You can also choose the key with `--key=YOUR_KEY`. To restore the `.env` file from the encrypted one, run:
+
+```plaintext
+php firefly decrypt-env --key=YOUR_KEY
+```
+
+> [!CAUTION]
+> Store the decryption key safely. Without it, the encrypted file cannot be recovered.
 
 ### Config file
-Your application general configuration file is stored in `app/config/Config.php`. These configurations are shared between all environments.
+Your application general configuration file is stored in `app/config/Config.php`. These settings are shared between all environments.
 
-The config file is a multi-dimensional array. Each "group" of settings must be another associative array with the key being the configuration name and the value the configuration itself. This configurations are retrieved using a dot notation search.
+The config file returns a multi-dimensional array. Each "group" of settings is another associative array, with the key being the setting name and the value the setting itself. Settings are retrieved using dot notation, like `session.lifetime`.
 
-Available configurations are:
+> [!WARNING]
+> Sensitive data should never be stored directly in the config file. Read it from the environment config with `env()` instead.
+
+#### Application
+
+**app_name**
+Your application name. It is also used as a prefix for some internal session keys.
+
+**env**
+Current environment name, read from `APP_ENV`. When it is `development`, the `dev_plugins` are loaded.
+
+#### Maintenance
 
 **maintenance.enabled**
-Enables the application [Maintenance mode](docs/%%version%%/extra/maintenance-mode).
+Enables the application [maintenance mode](docs/%%version%%/extra/maintenance-mode).
 
 **maintenance.bypass_key**
-Key to bypass the maintenance mode and enter the application during downtime.
+Secret key to bypass the maintenance mode and access the application during downtime.
+
+#### Skeltch
 
 **skeltch.enabled**
-Enables [Skeltch](docs/%%version%%/extra/skeltch) templating engine to compile your application views.
+Enables the [Skeltch](docs/%%version%%/extra/skeltch) templating engine to compile your application views.
 
 **skeltch.cache**
-Enables views caching for Skeltch. This is highly recommended in a production environment.
+Enables compiled views caching. This is highly recommended in a production environment.
 
 **skeltch.path**
-Path where to store the cached views.
+Path where the compiled views are stored.
+
+#### Error reporting
 
 **error_reporting.level**
-The error reporting level for PHP exceptions.
+The PHP error reporting level. By default it is `E_ALL` when `APP_DEBUG` is `true`, and `0` otherwise. When it is `0`, a generic error page is shown instead of the error details.
 
 **error_reporting.logging**
-Enables or disables error logging for your application.
+Enables or disables error logging.
 
-**error_reporting.file**
-Location of the error log file.
+**error_reporting.path**
+Folder where the error log files are stored. One file is created per day, named like `2025-01-31.log`.
+
+**error_reporting.ignore_deprecations**
+Ignores PHP deprecation warnings.
+
+See [Error handling](docs/%%version%%/extra/error-handling) for more information.
+
+#### Session
 
 **session.name**
-Name for the session cookie of your application.
+Name of the session cookie.
 
 **session.lifetime**
-Maximum amount of time (in seconds) for storing unused session files.
+Maximum amount of time (in seconds) to keep unused session files.
 
 **session.gc_cleaning**
-Number of requests when to run the garbage collector and delete unused session files.
+Number of requests after which the garbage collector runs and deletes expired session files.
 
 **session.path**
-Path where to store the session files. **Caution:** It must not be a public accessible path, since it will contain sensitive data from your users.
+Path where the session files are stored.
+
+> [!CAUTION]
+> The session path must not be publicly accessible, since it contains sensitive data from your users.
 
 **session.secure**
-Blocks your application to use sessions while in non-HTTPS protocol.
+Only sends the session cookie through secure connections (HTTPS).
 
 **session.restrict**
-Blocks your application scripts (like JS) from reading the session data.
+Prevents client-side scripts (like JavaScript) from reading the session cookie (`HttpOnly`).
+
+**session.same_site**
+When `true`, the session cookie uses `SameSite=Strict`. When `false`, `SameSite=Lax` is used.
+
+#### Cookies
 
 **cookies.secure**
-Blocks your application to use cookies while in non-HTTPS protocol.
+Only sends cookies through secure connections (HTTPS).
 
 **cookies.restrict**
-Blocks your application scripts (like JS) from reading the cookies data.
+Prevents client-side scripts (like JavaScript) from reading the cookies (`HttpOnly`).
+
+#### Secret keys
 
 **secret.app_key**
-Key to use with encrypting functions. Be sure to use a strong key.
+Key used by the encryption functions. Generated by `php firefly generate-keys`.
 
 **secret.app_token**
-Token to use with encrypting functions (along with your app key). Be sure to use a strong key.
+Token used by the encryption functions, along with the app key.
+
+> [!WARNING]
+> Changing these keys invalidates all encrypted data, including encrypted cookies, sessions and user logins.
+
+#### Database
 
 **database**
-The database connection settings available for your application. Each database identifier must be a key, and the settings an associative array with the following properties:
+The database connections available for your application. Each connection name is a key, and its settings are an associative array. The `default` connection is used when no connection name is given.
 
-- **host** - Database hostname URL.
-- **username** - Username to use while connecting to the database.
-- **password** - Password to use while autenticating user to the database.
-- **db** - Database name to connect to.
-- **port** - Database connection port.
-- **charset** - Database charset.
-- **strict** - Enable database strict mode.
-
-Sensitive settings must not be stored in the config file. Use your `.env` instead.
+- **driver** - Database driver: `mysql`, `pgsql`, `sqlite` or `sqlsrv`.
+- **host** - Database server hostname.
+- **username** - Username to connect to the database.
+- **password** - Password to authenticate the user.
+- **db** - Database name.
+- **port** - Database server port.
+- **charset** - Connection charset.
+- **strict** - Enables MySQL strict mode (MySQL only).
+- **path** - Database file location (SQLite only).
+- **options** - Array of extra [PDO options](https://php.net/manual/en/pdo.setattribute.php).
 
 _Example_
 ```php
 'database' => [
     'default' => [
-        'host' => Env::get('DB_HOST', 'localhost'),
-        'username' => Env::get('DB_USERNAME', 'root'),
-        'password' => Env::get('DB_PASSWORD', ''),
-        'db' => Env::get('DB_DATABASE', 'glowie'),
-        'port' => Env::get('DB_PORT', 3306),
-        'charset' => 'utf8',
-        'strict' => true
+        'driver' => env('DB_DRIVER', 'mysql'),
+        'host' => env('DB_HOST', '127.0.0.1'),
+        'username' => env('DB_USERNAME', 'root'),
+        'password' => env('DB_PASSWORD', ''),
+        'db' => env('DB_DATABASE', 'glowie'),
+        'port' => (int) env('DB_PORT', 3306),
+        'charset' => 'utf8mb4',
+        'strict' => false,
+        'options' => []
     ],
 
-    'external' => [
-        // ...
+    'sqlite' => [
+        'driver' => 'sqlite',
+        'path' => storage_path('database.sqlite'),
+        'options' => []
     ]
 ]
 ```
 
+See [Databases](docs/%%version%%/forms-and-data/databases) for more information.
+
+#### Authentication
+
+**auth**
+The authentication guards. Each guard name is a key with the following settings:
+
+- **model** - Classname of the users model.
+- **user_field** - Name of the field used as the username (like `email`).
+- **password_field** - Name of the field with the password hash.
+
+See [Authentication](docs/%%version%%/extra/authentication).
+
+#### Migrations
+
 **migrations.table**
-Name of the table used for tracking current database migrations. See [Migrations](docs/%%version%%/extra/migrations).
+Name of the table used to track the applied database migrations. See [Migrations](docs/%%version%%/extra/migrations).
+
+#### Queue
+
+**queue.connection**
+Database connection used by the queue.
+
+**queue.table**
+Name of the queue jobs table.
+
+**queue.max_attempts**
+Maximum number of attempts to run a failed job.
+
+**queue.keep_log**
+Time (in seconds) to keep successful jobs in the queue table.
+
+See [Queues](docs/%%version%%/extra/queues).
+
+#### Cache
+
+**cache.driver**
+Cache driver, `file` or `database`.
+
+**cache.table**
+Name of the cache table.
+
+**cache.path**
+Location of the cache file (`file` driver only).
+
+**cache.connection**
+Database connection name (`database` driver only).
+
+See [Cache](docs/%%version%%/extra/cache).
+
+#### CORS
 
 **cors.enabled**
-Enable Cross-Origin Resource Sharing (CORS) settings.
+Enables the Cross-Origin Resource Sharing (CORS) headers.
 
 **cors.allowed_methods**
-Array of allowed CORS methods.
+Array of allowed methods. Use `*` for all.
 
 **cors.allowed_origins**
-Array of allowed CORS origins.
+Array of allowed origins. Use `*` for all.
 
 **cors.allowed_headers**
-Array of allowed CORS headers.
+Array of allowed headers. Use `*` for all.
 
 **cors.exposed_headers**
-Array of exposed CORS headers.
+Array of headers exposed to the browser.
 
 **cors.max_age**
-CORS preflight request cache time.
+Preflight request cache time, in seconds.
 
 **cors.allow_credentials**
-Allow CORS credentials to be exposed.
+Allows credentials (like cookies) to be exposed.
+
+See [CSRF & CORS](docs/%%version%%/forms-and-data/csrf-protection).
+
+#### Plugins
 
 **plugins**
-Array of classnames of your application plugins. See [Plugins](docs/%%version%%/extra/plugins).
+Array of classnames of your application plugins.
+
+**dev_plugins**
+Array of classnames of plugins that are loaded only when `env` is `development`, like the [Debugger](docs/%%version%%/plugins/debugger).
+
+See [Plugins](docs/%%version%%/extra/plugins).
+
+#### Sandbox
 
 **sandbox.alias**
-Array of class alias to use in Firefly Sandbox REPL. See [CLI](docs/%%version%%/extra/cli).
+Array of class aliases available in the Firefly Sandbox REPL. See [CLI](docs/%%version%%/extra/cli).
+
+#### Other settings
+
+**other.url**
+Your application URL. Since there is no request in the CLI, this URL is used to generate links from commands, jobs and scheduled tasks.
 
 **other.language**
-Default language to use in internationalization. See [Internationalization](docs/%%version%%/extra/internationalization).
+Default language used in [internationalization](docs/%%version%%/extra/internationalization).
 
 **other.timezone**
-Default timezone to use with PHP date functions. Must be a valid [PHP timezone](https://php.net/manual/en/timezones.php).
+Default timezone used by PHP date functions. Must be a valid [PHP timezone](https://php.net/manual/en/timezones.php).
 
-**other.request_vars**
-Precedence of request variables accessible through Request instance. If you use `GET_POST`, `POST` variables will override `GET` variables with the same name. If you want the inverse behavior, use `POST_GET`.
+**other.default_redirect_code**
+Default HTTP status code used in redirects. Defaults to `302 Found`.
 
-### Custom configuration variables
-If you want to work with aditional configuration variables, create a new key in the configuration array with the value you want.
-
-_Example_
-```php
-'my_config' => 'value'
-```
-
-To retrieve this configuration anywhere in your application, use the static `Config::get()` method, passing the key for the configuration you want to retrieve.
+### Custom configuration
+If you want to work with additional settings, add a new key to the configuration array.
 
 _Example_
 ```php
-use Glowie\Core\Config;
-$value = Config::get('my_config'); # returns "value"
+'payments' => [
+    'gateway' => 'stripe',
+    'api_key' => env('PAYMENTS_API_KEY')
+]
 ```
 
-You can also pass an optional default value as the second parameter, and this value will be returned if the key you provide does not exist in the current environment.
-
-If you want to check if a configuration exists, use the static `Config::has()` method, passing the key for the configuration you want to check.
+To retrieve a setting anywhere in your application, use the `config()` helper with dot notation. You can pass an optional default value as the second parameter.
 
 _Example_
 ```php
-use Glowie\Core\Config;
-$exists = Config::has('my_config'); # returns true
+$gateway = config('payments.gateway'); // returns "stripe"
+$currency = config('payments.currency', 'USD'); // returns "USD"
 ```
 
-You can also use `Config::set()` to set a config value during runtime.
+The `Config` class is also available globally:
+
+```php
+$gateway = Config::get('payments.gateway');
+
+// Checks if a setting exists
+$exists = Config::has('payments.gateway');
+
+// Checks if a setting does not exist
+$missing = Config::missing('payments.currency');
+
+// Sets a setting during runtime (it is not saved to the file)
+Config::set('payments.currency', 'EUR');
+```
+
+### Splitting the config file
+Any other `.php` file inside `app/config` (except `Routes.php`) is also loaded and merged into the configuration. The file must return an array.
+
+_Example: app/config/Payments.php_
+```php
+<?php
+
+return [
+    'payments' => [
+        'gateway' => 'stripe',
+        'api_key' => env('PAYMENTS_API_KEY')
+    ]
+];
+```
+
+> [!NOTE]
+> Extra files are merged by their top-level keys. If an extra file has a key that also exists in `Config.php` (like `database`), the whole group is **replaced**, not merged.

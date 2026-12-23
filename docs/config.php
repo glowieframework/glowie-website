@@ -40,6 +40,9 @@ return [
 
     // Enable search in content
     'search' => true,
+    
+    // Enable error debug
+    'error_debug' => true,
 
     // Logo location
     'logo_file' => '../../assets/images/logo.png',
