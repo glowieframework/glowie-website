@@ -14,12 +14,12 @@ public function index()
 ```
 
 > [!TIP]
-> Many helpers are shortcuts to methods of the [Util](docs/%%version%%/extra/util) class and other core classes. Check their pages for all the details.
+> Many helpers are shortcuts to methods of the [Util](extra/util) class and other core classes. Check their pages for all the details.
 
 ### Configuration and paths
 
 #### config()
-Gets a value from your [app configuration](docs/%%version%%/getting-started/app-configuration). Accepts dot notation keys and a default value.
+Gets a value from your [app configuration](getting-started/app-configuration). Accepts dot notation keys and a default value.
 
 ```php
 $name = config('app_name');
@@ -71,14 +71,14 @@ $tenant = app('tenant');
 ### Debugging and logging
 
 #### dd()
-Dumps one or more variables and stops the script. See [Util::dump()](docs/%%version%%/extra/util).
+Dumps one or more variables and stops the script. See [Util::dump()](extra/util).
 
 ```php
 dd($user, $request);
 ```
 
 #### logger()
-Writes a message or an exception to the application error log, in the `app/storage/logs` folder. Nothing is written if logging is disabled in your app configuration. See [Error handling](docs/%%version%%/extra/error-handling).
+Writes a message or an exception to the application error log, in the `app/storage/logs` folder. Nothing is written if logging is disabled in your app configuration. See [Error handling](extra/error-handling).
 
 ```php
 logger('Payment gateway is not responding.');
@@ -93,7 +93,7 @@ try {
 ### Translations and encryption
 
 #### \_\_()
-Gets a translated string from your [language files](docs/%%version%%/extra/internationalization). Accepts parameters to replace in the string, a language name and a default value.
+Gets a translated string from your [language files](extra/internationalization). Accepts parameters to replace in the string, a language name and a default value.
 
 ```php
 echo __('messages.welcome');
@@ -103,7 +103,7 @@ echo __('messages.unknown', [], null, 'Default text');
 ```
 
 #### encrypt() and decrypt()
-Encrypt and decrypt a string with your application secret keys. See [Encryption](docs/%%version%%/extra/encryption).
+Encrypt and decrypt a string with your application secret keys. See [Encryption](extra/encryption).
 
 ```php
 $encrypted = encrypt('secret data');
@@ -121,7 +121,7 @@ url('about'); // https://example.com/about
 ```
 
 #### route()
-Returns the URL of a named route. See [Generating URLs](docs/%%version%%/basic-application-modules/routes).
+Returns the URL of a named route. See [Generating URLs](basic-application-modules/routes).
 
 ```php
 route('products', ['id' => 10]);
@@ -137,7 +137,7 @@ Returns the URL of a file inside `app/public/assets`, with a version token to av
 ### Requests and responses
 
 #### request()
-Without arguments, returns the current [Request](docs/%%version%%/basic-application-modules/request) instance. With a key, returns a value from the request data (route parameters, GET, POST and JSON body), with an optional default value.
+Without arguments, returns the current [Request](basic-application-modules/request) instance. With a key, returns a value from the request data (route parameters, GET, POST and JSON body), with an optional default value.
 
 ```php
 $email = request('email');
@@ -153,7 +153,7 @@ Gets an input value sent in the previous request, when it was flashed with `with
 ```
 
 #### response()
-Without arguments, returns the current [Response](docs/%%version%%/basic-application-modules/response) instance. With a body, sends it as the response. Arrays and objects are sent as JSON. You can also set the status code and the content type (defaults to `text/plain`).
+Without arguments, returns the current [Response](basic-application-modules/response) instance. With a body, sends it as the response. Arrays and objects are sent as JSON. You can also set the status code and the content type (defaults to `text/plain`).
 
 ```php
 return response('Hello World');
@@ -186,7 +186,7 @@ return back(null, route('home'));
 ```
 
 #### abort()
-Stops the request and throws an HTTP exception with a status code and an optional message. The error is handled by your Error controller. See [Error handling](docs/%%version%%/extra/error-handling).
+Stops the request and throws an HTTP exception with a status code and an optional message. The error is handled by your Error controller. See [Error handling](extra/error-handling).
 
 ```php
 abort(404);
@@ -194,7 +194,7 @@ abort(403, 'You are not allowed here.');
 ```
 
 #### view() and layout()
-Render a [view](docs/%%version%%/basic-application-modules/views) or a [layout](docs/%%version%%/basic-application-modules/layouts) using the current controller. They are the same as `$this->renderView()` and `$this->renderLayout()`.
+Render a [view](basic-application-modules/views) or a [layout](basic-application-modules/layouts) using the current controller. They are the same as `$this->renderView()` and `$this->renderLayout()`.
 
 ```php
 return view('products/list', ['products' => $products]);
@@ -204,7 +204,7 @@ return layout('default', 'products/list', ['products' => $products]);
 ### Session, cookies and security
 
 #### session()
-Without arguments, returns a new [Session](docs/%%version%%/forms-and-data/session) instance. With a key, returns a value from the session, with an optional default value.
+Without arguments, returns a new [Session](forms-and-data/session) instance. With a key, returns a value from the session, with an optional default value.
 
 ```php
 $userId = session('user_id');
@@ -212,7 +212,7 @@ session()->set('theme', 'dark');
 ```
 
 #### cookies()
-Without arguments, returns a new [Cookies](docs/%%version%%/forms-and-data/cookies) instance. With a key, returns a value from the cookies, with an optional default value.
+Without arguments, returns a new [Cookies](forms-and-data/cookies) instance. With a key, returns a value from the cookies, with an optional default value.
 
 ```php
 $theme = cookies('theme', 'light');
@@ -220,14 +220,14 @@ cookies()->set('theme', 'dark');
 ```
 
 #### csrf_token()
-Returns the CSRF token of the current session. See [CSRF & CORS](docs/%%version%%/forms-and-data/csrf-protection).
+Returns the CSRF token of the current session. See [CSRF & CORS](forms-and-data/csrf-protection).
 
 ```html
 <meta name="csrf-token" content="{{ csrf_token() }}">
 ```
 
 #### auth() and auth_token()
-Return a new [Authenticator](docs/%%version%%/extra/authentication) (session based) or Authorizator (token based) instance. You can pass the guard name (defaults to `default`).
+Return a new [Authenticator](extra/authentication) (session based) or Authorizator (token based) instance. You can pass the guard name (defaults to `default`).
 
 ```php
 if (auth()->check()) {
@@ -240,7 +240,7 @@ $token = auth_token('api')->login($email, $password);
 ### Data and services
 
 #### db()
-Creates a new [Query Builder](docs/%%version%%/forms-and-data/query-builder) instance. You can pass the database connection name (defaults to `default`).
+Creates a new [Query Builder](forms-and-data/query-builder) instance. You can pass the database connection name (defaults to `default`).
 
 ```php
 $users = db()->table('users')->where('active', true)->fetchAll();
@@ -248,7 +248,7 @@ $logs = db('logs')->table('access')->fetchAll();
 ```
 
 #### cache()
-Without arguments, returns a new [Cache](docs/%%version%%/extra/cache) instance. With a key, returns a value from the cache, with an optional default value.
+Without arguments, returns a new [Cache](extra/cache) instance. With a key, returns a value from the cache, with an optional default value.
 
 ```php
 $total = cache('total_users', 0);
@@ -256,14 +256,14 @@ cache()->set('total_users', 150, 3600);
 ```
 
 #### collect()
-Creates a new [Collection](docs/%%version%%/extra/collections) from an array. Set the second argument to `true` to convert nested arrays into Collections too.
+Creates a new [Collection](extra/collections) from an array. Set the second argument to `true` to convert nested arrays into Collections too.
 
 ```php
 $numbers = collect([1, 2, 3])->map(fn($n) => $n * 2);
 ```
 
 #### element()
-Creates a new [Element](docs/%%version%%/forms-and-data/element) from an associative array. Set the second argument to `true` to convert nested arrays into Elements too.
+Creates a new [Element](forms-and-data/element) from an associative array. Set the second argument to `true` to convert nested arrays into Elements too.
 
 ```php
 $user = element(['name' => 'John', 'email' => 'john@example.com']);
@@ -271,28 +271,28 @@ echo $user->name;
 ```
 
 #### validator()
-Creates a new [Validator](docs/%%version%%/forms-and-data/data-validation) instance.
+Creates a new [Validator](forms-and-data/data-validation) instance.
 
 ```php
 $valid = validator()->validate($email, ['required', 'email']);
 ```
 
 #### uploader()
-Creates a new [Uploader](docs/%%version%%/extra/file-uploads) instance. You can pass the target directory, relative to `app/public` (defaults to `uploads`).
+Creates a new [Uploader](extra/file-uploads) instance. You can pass the target directory, relative to `app/public` (defaults to `uploads`).
 
 ```php
 $file = uploader('uploads/avatars')->uploadSingle('avatar');
 ```
 
 #### http()
-Creates a new [HTTP client](docs/%%version%%/extra/http-requests) instance, with optional custom headers.
+Creates a new [HTTP client](extra/http-requests) instance, with optional custom headers.
 
 ```php
 $response = http(['Accept' => 'application/json'])->get('https://api.example.com/users');
 ```
 
 #### dispatch()
-Adds a job to the [queue](docs/%%version%%/extra/queues). The arguments are the job class name, the data, the queue name (defaults to `default`) and an optional delay in seconds or a `DateTime`.
+Adds a job to the [queue](extra/queues). The arguments are the job class name, the data, the queue name (defaults to `default`) and an optional delay in seconds or a `DateTime`.
 
 ```php
 use Glowie\Jobs\SendMail;

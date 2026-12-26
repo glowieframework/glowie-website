@@ -9,7 +9,7 @@ Glowie handles two kinds of errors:
 - **Exceptions and PHP errors** in your code, which are logged and displayed in a detailed error page (in development) or a generic 500 page (in production).
 
 ### Error reporting settings
-Error reporting is configured in the `error_reporting` group of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+Error reporting is configured in the `error_reporting` group of your [App configuration](getting-started/app-configuration):
 
 ```php
 'error_reporting' => [
@@ -68,14 +68,14 @@ Glowie also raises HTTP errors automatically:
 | 403 Forbidden | A middleware fails and has no `fail()` method. |
 | 404 Not Found | No route matches the request. |
 | 405 Method Not Allowed | The route exists, but does not accept the request method. |
-| 503 Service Unavailable | The application is under [maintenance mode](docs/%%version%%/extra/maintenance-mode). |
+| 503 Service Unavailable | The application is under [maintenance mode](extra/maintenance-mode). |
 
 The built-in middlewares also use 401 (`Authenticate`), 419 (`ValidateCsrfToken`) and 429 (`RateLimiter`).
 
 ### The Error controller
 HTTP errors are sent to the `Glowie\Controllers\Error` controller (`app/controllers/Error.php`), which comes with every Glowie installation. You can also name it `ErrorController`.
 
-It works like any other [controller](docs/%%version%%/basic-application-modules/controllers), with the difference that it is called automatically when an HTTP error happens. The status code is already set in the response when it runs.
+It works like any other [controller](basic-application-modules/controllers), with the difference that it is called automatically when an HTTP error happens. The status code is already set in the response when it runs.
 
 Each error calls a method named after the error message, in camelCase:
 
@@ -144,7 +144,7 @@ class Error extends BaseController
 > When you call `abort()` with a custom message, the method name is created from **your message**. For example, `abort(503, 'Down for maintenance')` calls `downForMaintenance()`, and if it does not exist, the default page shows your message. Without a custom message, the default HTTP message is used.
 
 ### Translating the default error pages
-The default error page reads its messages from your [language files](docs/%%version%%/extra/internationalization), in the `errors` group, using the message in snake_case as the key:
+The default error page reads its messages from your [language files](extra/internationalization), in the `errors` group, using the message in snake_case as the key:
 
 ```php
 'errors' => [
@@ -167,7 +167,7 @@ Glowie throws specific exceptions that you can catch in your code. All of them a
 | `DatabaseException` | A database connection fails. |
 | `RoutingException` | A route, controller or action is invalid. |
 | `FileException` | A file or folder is missing or not writable. |
-| `RequestException` | An [HTTP request](docs/%%version%%/extra/http-requests) fails with `throwOnError()`. |
+| `RequestException` | An [HTTP request](extra/http-requests) fails with `throwOnError()`. |
 | `QueueException` | A queue operation fails. |
 | `ConsoleException` | A Firefly command fails. |
 | `PluginException` | A plugin cannot be loaded. |

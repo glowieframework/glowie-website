@@ -44,7 +44,7 @@ public function avatar()
 ```
 
 **Multiple files**
-`upload()` uploads all files of a field and returns a [Collection](docs/%%version%%/extra/collections) of `UploadedFile` objects, or `false` if any file fails:
+`upload()` uploads all files of a field and returns a [Collection](extra/collections) of `UploadedFile` objects, or `false` if any file fails:
 
 ```php
 $files = uploader('uploads/photos')->setMimes(['image/*'])->upload('photos');
@@ -142,7 +142,7 @@ if (!$file) {
 | `ERR_EXTENSION_NOT_ALLOWED` | 10 | The extension or MIME type is not allowed. |
 
 ### Working with uploaded files
-`UploadedFile` objects are [Elements](docs/%%version%%/forms-and-data/element) with the following properties:
+`UploadedFile` objects are [Elements](forms-and-data/element) with the following properties:
 
 | Property | Description |
 | --- | --- |
@@ -177,7 +177,7 @@ $file->delete(); // deletes the file
 > Files in `app/public` can be accessed by anyone with the URL. To keep private files (like documents), move them to a folder inside `app/storage` and serve them through a controller with `response()->setFile()`.
 
 ### Getting files without uploading
-To read the files of a request without saving them, use `getFile()` and `getFiles()` of the [Request](docs/%%version%%/basic-application-modules/request). They return `UploadedFile` objects pointing to the temporary files.
+To read the files of a request without saving them, use `getFile()` and `getFiles()` of the [Request](basic-application-modules/request). They return `UploadedFile` objects pointing to the temporary files.
 
 ```php
 $file = $this->request->getFile('csv');

@@ -8,7 +8,7 @@ Actions are the public methods of a controller. Each action handles a specific r
 _Example_: You have a `Products` controller, responsible for the product catalog of an e-commerce website. Within this controller you need specific actions for each feature, like `index()`, `show()`, `store()`, `update()` and `destroy()`.
 
 ### Creating actions
-To create an action, create a new **public method** in the controller class, then link it to a [route](docs/%%version%%/basic-application-modules/routes).
+To create an action, create a new **public method** in the controller class, then link it to a [route](basic-application-modules/routes).
 
 _Example_
 ```php
@@ -32,7 +32,7 @@ class Products extends BaseController
 ```
 
 ### Action parameters
-Every action receives the current [Request](docs/%%version%%/basic-application-modules/request) as the first argument, followed by the route parameters in the order they appear in the URI. This means you can get route parameters directly as arguments.
+Every action receives the current [Request](basic-application-modules/request) as the first argument, followed by the route parameters in the order they appear in the URI. This means you can get route parameters directly as arguments.
 
 _Example_
 ```php
@@ -81,7 +81,7 @@ public function old()
 }
 ```
 
-See [Response](docs/%%version%%/basic-application-modules/response) for all the available options.
+See [Response](basic-application-modules/response) for all the available options.
 
 ### The init() method
 Every controller can have an optional `init()` method. If it exists, it is called before the action of the current request runs. It receives the same parameters as the action.
@@ -117,7 +117,7 @@ class Products extends BaseController
 > If you have an `init()` method in the `BaseController`, don't forget to call `parent::init()` inside the `init()` method of your other controllers. This ensures the `BaseController` method will also run.
 
 ### Stopping with an error
-To stop the action and send an HTTP error to the user, use the `abort()` helper with the status code. The request is sent to your [Error controller](docs/%%version%%/extra/error-handling).
+To stop the action and send an HTTP error to the user, use the `abort()` helper with the status code. The request is sent to your [Error controller](extra/error-handling).
 
 ```php
 public function show($request, $id)

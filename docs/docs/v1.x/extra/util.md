@@ -12,7 +12,7 @@ $slug = Util::slug('Hello World'); // hello-world
 ```
 
 > [!TIP]
-> Many of these methods also have a shorter [helper function](docs/%%version%%/extra/helpers), like `url()`, `route()`, `asset()`, `dd()` and `retry()`.
+> Many of these methods also have a shorter [helper function](extra/helpers), like `url()`, `route()`, `asset()`, `dd()` and `retry()`.
 
 ### Application
 
@@ -24,7 +24,7 @@ Util::getVersion(); // 1.12.0
 ```
 
 #### isCLI()
-Returns `true` if the application is running in the command line (like in a [Firefly](docs/%%version%%/extra/cli) command), or `false` otherwise.
+Returns `true` if the application is running in the command line (like in a [Firefly](extra/cli) command), or `false` otherwise.
 
 ```php
 if (Util::isCLI()) {
@@ -76,7 +76,7 @@ Util::location('storage/logs');
 ```
 
 #### route()
-Returns the URL of a [named route](docs/%%version%%/basic-application-modules/routes). Route parameters are passed in an associative array (or by position). Extra parameters that are not part of the route are added to the query string. Same as the `route()` helper.
+Returns the URL of a [named route](basic-application-modules/routes). Route parameters are passed in an associative array (or by position). Extra parameters that are not part of the route are added to the query string. Same as the `route()` helper.
 
 ```php
 // Route: products/:id
@@ -95,7 +95,7 @@ Checks if the name of the current route matches a string.
 ```
 
 #### isCurrentGroup()
-Checks if the current route belongs to a [route group](docs/%%version%%/basic-application-modules/routes).
+Checks if the current route belongs to a [route group](basic-application-modules/routes).
 
 ```php
 if (Util::isCurrentGroup('admin')) {
@@ -206,7 +206,7 @@ Util::randomArray(['red', 'green', 'blue']);
 ```
 
 #### paginateArray()
-Paginates an array. The arguments are the array, the current page (defaults to `1`), the number of results per page (defaults to `25`) and an optional range of pages for the `pages` list. It returns an [Element](docs/%%version%%/forms-and-data/element) with the same structure of the [Query Builder pagination](docs/%%version%%/forms-and-data/query-builder):
+Paginates an array. The arguments are the array, the current page (defaults to `1`), the number of results per page (defaults to `25`) and an optional range of pages for the `pages` list. It returns an [Element](forms-and-data/element) with the same structure of the [Query Builder pagination](forms-and-data/query-builder):
 
 ```php
 $result = Util::paginateArray($items, 2, 10, 5);
@@ -340,7 +340,7 @@ Util::jsonEncode($data, JSON_PRETTY_PRINT);
 ### Security and tokens
 
 #### encryptString() and decryptString()
-Encrypt and decrypt a string with AES-256-CBC and an HMAC signature, using the `APP_KEY` and `APP_TOKEN` of your application. Same as the `encrypt()` and `decrypt()` helpers. See [Encryption](docs/%%version%%/extra/encryption) to learn more.
+Encrypt and decrypt a string with AES-256-CBC and an HMAC signature, using the `APP_KEY` and `APP_TOKEN` of your application. Same as the `encrypt()` and `decrypt()` helpers. See [Encryption](extra/encryption) to learn more.
 
 ```php
 $encrypted = Util::encryptString('secret data');
@@ -348,7 +348,7 @@ $decrypted = Util::decryptString($encrypted); // secret data
 ```
 
 #### csrfToken()
-Returns the CSRF token of the current session, creating a new one if it does not exist. Same as the `csrf_token()` helper. See [CSRF & CORS](docs/%%version%%/forms-and-data/csrf-protection).
+Returns the CSRF token of the current session, creating a new one if it does not exist. Same as the `csrf_token()` helper. See [CSRF & CORS](forms-and-data/csrf-protection).
 
 ```php
 $token = Util::csrfToken();

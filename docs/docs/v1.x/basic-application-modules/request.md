@@ -19,7 +19,7 @@ request();
 ```
 
 ### Retrieving request data
-The request instance works as an [Element](docs/%%version%%/forms-and-data/element) with the data of the **route parameters**, the **GET** parameters, the **POST** parameters and the **JSON body** merged into a single place. If the same key exists in more than one source, the latter wins (JSON over POST over GET over route parameters).
+The request instance works as an [Element](forms-and-data/element) with the data of the **route parameters**, the **GET** parameters, the **POST** parameters and the **JSON body** merged into a single place. If the same key exists in more than one source, the latter wins (JSON over POST over GET over route parameters).
 
 _Example_
 ```php
@@ -45,7 +45,7 @@ if ($this->request->has('email')) {
 }
 ```
 
-See [Retrieving data](docs/%%version%%/forms-and-data/retrieving-data) for more examples.
+See [Retrieving data](forms-and-data/retrieving-data) for more examples.
 
 **Typed values**
 To get a value already converted to a type, use:
@@ -79,7 +79,7 @@ $email = $this->request->getJson('user.email', 'default@example.com');
 To get the raw request body as a string, use `getBody()`.
 
 **Old input**
-Values flashed with the `withInputs()` [response](docs/%%version%%/basic-application-modules/response#flashing-data) method are available in the next request with `old()`:
+Values flashed with the `withInputs()` [response](basic-application-modules/response#flashing-data) method are available in the next request with `old()`:
 
 ```php
 $name = $this->request->old('name', '');
@@ -93,7 +93,7 @@ $file = $this->request->getFile('avatar');
 echo $file->original_name;
 ```
 
-To validate and save uploaded files, see [File uploads](docs/%%version%%/extra/file-uploads).
+To validate and save uploaded files, see [File uploads](extra/file-uploads).
 
 ### Retrieving request details
 ```php
@@ -181,7 +181,7 @@ public function index()
 ```
 
 ### Validating request data
-The request has methods to validate its own data. See [Data validation](docs/%%version%%/forms-and-data/data-validation).
+The request has methods to validate its own data. See [Data validation](forms-and-data/data-validation).
 
 ```php
 $isValid = $this->request->validate([
@@ -194,4 +194,4 @@ if (!$isValid) {
 }
 ```
 
-To check a CSRF token, use `checkCsrfToken($token)`. See [CSRF protection](docs/%%version%%/forms-and-data/csrf-protection).
+To check a CSRF token, use `checkCsrfToken($token)`. See [CSRF protection](forms-and-data/csrf-protection).

@@ -28,7 +28,7 @@ $response = http()->get('https://api.example.com/users', ['page' => 2, 'limit' =
 ```
 
 ### Handling responses
-Requests return an `HttpResponse` object, or `false` if the connection failed (like a timeout or an invalid host). The response is an [Element](docs/%%version%%/forms-and-data/element) with the following methods:
+Requests return an `HttpResponse` object, or `false` if the connection failed (like a timeout or an invalid host). The response is an [Element](forms-and-data/element) with the following methods:
 
 ```php
 $response = http()->get('https://api.example.com/users/1');

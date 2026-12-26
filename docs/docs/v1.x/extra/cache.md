@@ -35,7 +35,7 @@ The `file` driver is the default. It stores the cache in a SQLite database file,
 > The `file` driver requires the `pdo_sqlite` PHP extension, and the `app/storage/cache` folder must be writable.
 
 #### Database driver
-The `database` driver stores the cache in a table of one of your [database connections](docs/%%version%%/forms-and-data/databases), set in the `connection` setting. This is a good choice when your application runs in more than one server.
+The `database` driver stores the cache in a table of one of your [database connections](forms-and-data/databases), set in the `connection` setting. This is a good choice when your application runs in more than one server.
 
 Before using it, create the cache table. Firefly can create the migration for you:
 
@@ -163,10 +163,10 @@ cache()->flush();
 ```
 
 > [!TIP]
-> You can run `purge()` regularly with the [Task scheduler](docs/%%version%%/extra/task-scheduling) to keep your cache small.
+> You can run `purge()` regularly with the [Task scheduler](extra/task-scheduling) to keep your cache small.
 
 ### Getting all the data
-`toArray()` returns all the values that are not expired, with their keys. `toCollection()` returns them as a [Collection](docs/%%version%%/extra/collections), `toJson()` returns them as a JSON string, and `dump()` dumps them and stops the script.
+`toArray()` returns all the values that are not expired, with their keys. `toCollection()` returns them as a [Collection](extra/collections), `toJson()` returns them as a JSON string, and `dump()` dumps them and stops the script.
 
 ```php
 $data = cache()->toArray();
@@ -176,7 +176,7 @@ cache()->dump();
 ```
 
 ### Validating cache data
-Just like [Collections](docs/%%version%%/extra/collections), the Cache has the `validate()`, `validateAll()` and `getValidator()` methods to validate its values with the [Validator](docs/%%version%%/forms-and-data/data-validation).
+Just like [Collections](extra/collections), the Cache has the `validate()`, `validateAll()` and `getValidator()` methods to validate its values with the [Validator](forms-and-data/data-validation).
 
 ```php
 $cache = cache();

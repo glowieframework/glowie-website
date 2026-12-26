@@ -3,7 +3,7 @@
 [toc]
 
 ### Introduction
-**Kraken** is the Glowie query builder. It gives you a fluent way to create and run database queries, and it works with all the supported [databases](docs/%%version%%/forms-and-data/databases). All values are escaped automatically, protecting your application against SQL injection.
+**Kraken** is the Glowie query builder. It gives you a fluent way to create and run database queries, and it works with all the supported [databases](forms-and-data/databases). All values are escaped automatically, protecting your application against SQL injection.
 
 ### Creating a Kraken instance
 Use the `db()` helper and set the table, or create a new instance of `Glowie\Core\Database\Kraken`, passing the table name and the connection name (`default` if omitted):
@@ -20,11 +20,11 @@ $query = new Kraken('sales', 'reports');
 Most methods return the instance itself, so you can chain them. After a query runs, the builder is cleared and can be reused.
 
 > [!TIP]
-> [Models](docs/%%version%%/forms-and-data/models) extend Kraken, so every method on this page also works with them.
+> [Models](forms-and-data/models) extend Kraken, so every method on this page also works with them.
 
 ### Retrieving results
 **All rows**
-`fetchAll()` returns a [Collection](docs/%%version%%/extra/collections) with all the resulting rows:
+`fetchAll()` returns a [Collection](extra/collections) with all the resulting rows:
 
 ```php
 $users = db()->table('users')->fetchAll();
@@ -41,7 +41,7 @@ foreach ($users as $user) {
 $user = db()->table('users')->where('email', 'contact@example.com')->fetchRow();
 ```
 
-Rows are `DbRow` objects ([Elements](docs/%%version%%/forms-and-data/element)). To get associative arrays instead, call `asArray()` before fetching.
+Rows are `DbRow` objects ([Elements](forms-and-data/element)). To get associative arrays instead, call `asArray()` before fetching.
 
 ### Select
 By default, all columns are selected. To choose the columns, use `select()` with a column name, a comma-separated list of columns or an array of column names. `addSelect()` adds columns to the existing selection.
@@ -322,7 +322,7 @@ $page = $this->request->getInt('page') ?: 1;
 $result = db()->table('posts')->orderByDesc('created_at')->paginate($page, 10, 5);
 ```
 
-The result is an [Element](docs/%%version%%/forms-and-data/element) with:
+The result is an [Element](forms-and-data/element) with:
 
 | Key | Description |
 | --- | --- |
@@ -366,7 +366,7 @@ db()->table('users')->orderBy('id')->chunk(500, function ($users) {
 ->sharedLock() // SELECT ... FOR SHARE
 ```
 
-Use them inside a [transaction](docs/%%version%%/forms-and-data/databases#database-transactions).
+Use them inside a [transaction](forms-and-data/databases#database-transactions).
 
 ### Debugging queries
 To see the SQL query built so far, without running it, use `getQuery()`:

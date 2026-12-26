@@ -56,7 +56,7 @@ Scheduler::schedule(function () {
 ```
 
 #### Scheduling Firefly commands
-Use `Scheduler::command()` to run a [Firefly command](docs/%%version%%/extra/cli), with an optional array of arguments:
+Use `Scheduler::command()` to run a [Firefly command](extra/cli), with an optional array of arguments:
 
 ```php
 Scheduler::command('queue')->everyMinute();
@@ -67,7 +67,7 @@ Scheduler::command('clear-queue', ['name' => 'emails', 'success' => ''])->daily(
 Arguments are passed as an associative array. For options without a value (like `-success`), use an empty string.
 
 #### Scheduling jobs
-Use `Scheduler::job()` to add a [job](docs/%%version%%/extra/queues) to the queue. The second argument is the queue name (defaults to `default`).
+Use `Scheduler::job()` to add a [job](extra/queues) to the queue. The second argument is the queue name (defaults to `default`).
 
 ```php
 use Glowie\Jobs\SendReport;

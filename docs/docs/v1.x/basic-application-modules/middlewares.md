@@ -14,17 +14,17 @@ A new Glowie project already comes with the following middlewares in `app/middle
 
 | Middleware | Description |
 | --- | --- |
-| `Authenticate` | Checks if the user is logged in with [session authentication](docs/%%version%%/extra/authentication). Returns a **401 Unauthorized** error otherwise. |
-| `AuthenticateApi` | Checks if the request has a valid [JWT token](docs/%%version%%/extra/authentication#api-authentication), from the `Authorization: Bearer` header or a `token` parameter. |
-| `RateLimiter` | Limits each IP address to 30 requests per minute, using the [cache](docs/%%version%%/extra/cache). Returns a **429 Too Many Requests** error otherwise. |
-| `ValidateCsrfToken` | Validates the [CSRF token](docs/%%version%%/forms-and-data/csrf-protection) of the request. Returns a **419 Page Expired** error otherwise. |
+| `Authenticate` | Checks if the user is logged in with [session authentication](extra/authentication). Returns a **401 Unauthorized** error otherwise. |
+| `AuthenticateApi` | Checks if the request has a valid [JWT token](extra/authentication#api-authentication), from the `Authorization: Bearer` header or a `token` parameter. |
+| `RateLimiter` | Limits each IP address to 30 requests per minute, using the [cache](extra/cache). Returns a **429 Too Many Requests** error otherwise. |
+| `ValidateCsrfToken` | Validates the [CSRF token](forms-and-data/csrf-protection) of the request. Returns a **419 Page Expired** error otherwise. |
 
 They are regular application files, so you can change them as you need. When the request expects JSON, they return a JSON error instead of an error page.
 
 ### Creating a middleware
 A middleware is a PHP class in the `Glowie\Middlewares` namespace, stored in the `app/middlewares` folder.
 
-From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to create a new middleware:
+From [Firefly](extra/cli) CLI you can use the following command to create a new middleware:
 
 ```plaintext
 php firefly create-middleware --name=CheckAge
@@ -69,7 +69,7 @@ class CheckAge extends Middleware
 Only the `handle()` method is required. The other methods are optional and can be removed.
 
 ### Assigning middlewares to routes
-There are several ways to protect a route with a middleware in your [routes](docs/%%version%%/basic-application-modules/routes) file:
+There are several ways to protect a route with a middleware in your [routes](basic-application-modules/routes) file:
 
 ```php
 use Glowie\Controllers\Admin;
@@ -106,7 +106,7 @@ Rails::setGlobalMiddleware(RateLimiter::class);
 ```
 
 **Aliases**
-You can register short names for your middlewares, and even pass an argument to them. See [Aliases](docs/%%version%%/basic-application-modules/routes#aliases).
+You can register short names for your middlewares, and even pass an argument to them. See [Aliases](basic-application-modules/routes#aliases).
 
 ```php
 Rails::alias('auth', Authenticate::class);
@@ -137,7 +137,7 @@ class CheckApiKey extends Middleware
 }
 ```
 
-Like controller actions, `init()`, `handle()`, `success()` and `fail()` receive the [Request](docs/%%version%%/basic-application-modules/request) as the first argument, followed by the route parameters.
+Like controller actions, `init()`, `handle()`, `success()` and `fail()` receive the [Request](basic-application-modules/request) as the first argument, followed by the route parameters.
 
 ```php
 public function handle(Request $request, $id)
@@ -161,7 +161,7 @@ public function success()
 ```
 
 ### Middleware fail
-If `handle()` returns `false`, the execution stops and a **403 Forbidden** error is sent to your [Error controller](docs/%%version%%/extra/error-handling).
+If `handle()` returns `false`, the execution stops and a **403 Forbidden** error is sent to your [Error controller](extra/error-handling).
 
 To change this behavior, create a public `fail()` method. It replaces the default 403 error, so you decide what happens: redirect the user, return a JSON response or throw another error.
 
@@ -209,17 +209,17 @@ Inside a middleware, the following properties are available:
 
 | Property | Description |
 | --- | --- |
-| `$this->request` | The current [Request](docs/%%version%%/basic-application-modules/request) instance. |
-| `$this->response` | The current [Response](docs/%%version%%/basic-application-modules/response) instance. |
+| `$this->request` | The current [Request](basic-application-modules/request) instance. |
+| `$this->response` | The current [Response](basic-application-modules/response) instance. |
 | `$this->controller` | The controller instance that will handle the request. |
-| `$this->get` | An [Element](docs/%%version%%/forms-and-data/element) with the GET parameters. |
+| `$this->get` | An [Element](forms-and-data/element) with the GET parameters. |
 | `$this->post` | An Element with the POST parameters. |
 | `$this->params` | An Element with the route parameters. |
-| `$this->session` | The [Session](docs/%%version%%/forms-and-data/session) instance. |
+| `$this->session` | The [Session](forms-and-data/session) instance. |
 | `$this->route` | The name of the current route. |
 | `$this->alias` | The argument of the alias, if any. |
 
-Middlewares also have a `validate()` method that works like the one in [controllers](docs/%%version%%/basic-application-modules/controllers#validating-requests): it throws a **400 Bad Request** error if the request data is invalid.
+Middlewares also have a `validate()` method that works like the one in [controllers](basic-application-modules/controllers#validating-requests): it throws a **400 Bad Request** error if the request data is invalid.
 
 ### Request lifecycle
 For a protected route, the order of execution is:

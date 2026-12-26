@@ -24,7 +24,7 @@ Skeltch compiles your views into plain PHP code, so there is no performance loss
 ```
 
 ### Enabling Skeltch
-Skeltch is enabled by default. Its settings are in the `skeltch` group of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+Skeltch is enabled by default. Its settings are in the `skeltch` group of your [App configuration](getting-started/app-configuration):
 
 ```php
 'skeltch' => [
@@ -141,7 +141,7 @@ You can combine checkers with `{ else }` and `{ elseif() }`:
 ```
 
 ### Authentication checks
-To show content only to logged users or only to guests, use `auth` and `guest`. You can pass an [authentication guard](docs/%%version%%/extra/authentication) name.
+To show content only to logged users or only to guests, use `auth` and `guest`. You can pass an [authentication guard](extra/authentication) name.
 
 ```html
 { auth }
@@ -176,7 +176,7 @@ To render content only when a specific language is active, use `lang`:
 ```
 
 ### Session checks
-To render content only if a [session](docs/%%version%%/forms-and-data/session) key exists, use `session`. Inside it, the value is available in the `$value` variable.
+To render content only if a [session](forms-and-data/session) key exists, use `session`. Inside it, the value is available in the `$value` variable.
 
 ```html
 { session('message') }
@@ -278,7 +278,7 @@ Skeltch has shortcuts to render other views and layouts:
 { content }
 ```
 
-See [Views](docs/%%version%%/basic-application-modules/views) and [Layouts](docs/%%version%%/basic-application-modules/layouts).
+See [Views](basic-application-modules/views) and [Layouts](basic-application-modules/layouts).
 
 ### Blocks and stacks
 Blocks and stacks send content from a view to its layout.
@@ -310,7 +310,7 @@ Blocks and stacks send content from a view to its layout.
 | Tag | Same as | Description |
 | --- | --- | --- |
 | `{ url('path') }` | `echo url('path')` | Prints a URL relative to the application base URL. |
-| `{ route('name', ['id' => 1]) }` | `echo route(...)` | Prints the URL of a named [route](docs/%%version%%/basic-application-modules/routes). |
+| `{ route('name', ['id' => 1]) }` | `echo route(...)` | Prints the URL of a named [route](basic-application-modules/routes). |
 | `{ asset('css/style.css') }` | `echo asset(...)` | Prints the URL of a file in `app/public/assets`, with a version token to avoid browser caching. |
 
 ```html
@@ -319,7 +319,7 @@ Blocks and stacks send content from a view to its layout.
 ```
 
 ### Translations
-To print a string from your [language files](docs/%%version%%/extra/internationalization), use `translate`:
+To print a string from your [language files](extra/internationalization), use `translate`:
 
 ```html
 <h1>{ translate('index.title') }</h1>
@@ -333,7 +333,7 @@ Skeltch has useful tags to build forms:
 
 | Tag | Description |
 | --- | --- |
-| `{ csrf_field }` | Prints a hidden `_token` input with the [CSRF token](docs/%%version%%/forms-and-data/csrf-protection). |
+| `{ csrf_field }` | Prints a hidden `_token` input with the [CSRF token](forms-and-data/csrf-protection). |
 | `{ csrf }` | Prints only the CSRF token value. |
 | `{ old('field', 'default') }` | Prints the old value of a field flashed to the session. |
 | `{ checked($condition) }` | Prints `checked` if the condition is true. |
@@ -406,7 +406,7 @@ _Example_
 ### Custom directives
 You can create your own Skeltch tags with `Skeltch::directive()`. The first parameter is a regular expression for the tag content (without the braces), and the second one is the replacement. Capture groups can be used as `$1`, `$2`... in the replacement.
 
-Register your directives in a [plugin](docs/%%version%%/extra/plugins) or in your `BaseController`, before any view is compiled.
+Register your directives in a [plugin](extra/plugins) or in your `BaseController`, before any view is compiled.
 
 _Example_
 ```php

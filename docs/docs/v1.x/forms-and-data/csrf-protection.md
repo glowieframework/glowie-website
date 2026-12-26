@@ -10,12 +10,12 @@ _Example:_ Your application has a route that changes the user's password, protec
 Glowie has a built-in way to protect your application and ensure that requests really come from your own application.
 
 ### How it works
-Glowie generates a unique random token for each user session. Every form or request that changes data must send this token, and the `ValidateCsrfToken` [middleware](docs/%%version%%/basic-application-modules/middlewares) checks it. A malicious website cannot know this token, so its requests are blocked with a **419 Page Expired** error.
+Glowie generates a unique random token for each user session. Every form or request that changes data must send this token, and the `ValidateCsrfToken` [middleware](basic-application-modules/middlewares) checks it. A malicious website cannot know this token, so its requests are blocked with a **419 Page Expired** error.
 
 The middleware also accepts requests whose `Sec-Fetch-Site` header is `same-origin` or `same-site`. Modern browsers send this header automatically, and other websites cannot fake it.
 
 ### Protecting forms
-Include the token in your forms as a hidden field named `_token`. With [Skeltch](docs/%%version%%/extra/skeltch), use `{ csrf_field }`:
+Include the token in your forms as a hidden field named `_token`. With [Skeltch](extra/skeltch), use `{ csrf_field }`:
 
 _Example_
 **view**
@@ -118,7 +118,7 @@ if (!$this->request->checkCsrfToken($this->post->_token ?? '')) {
 ### CORS
 **Cross-Origin Resource Sharing** (CORS) defines which other websites can make requests to your application from a browser, like a frontend app hosted in another domain calling your API.
 
-Glowie applies the CORS headers to every response automatically, based on the `cors` group of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+Glowie applies the CORS headers to every response automatically, based on the `cors` group of your [App configuration](getting-started/app-configuration):
 
 ```php
 'cors' => [

@@ -3,16 +3,16 @@
 [toc]
 
 ### Introduction
-Every request to your application can carry data: query string parameters, form fields, JSON bodies, route parameters and files. This page shows the most common ways to read them. For all the request features, see [Request](docs/%%version%%/basic-application-modules/request).
+Every request to your application can carry data: query string parameters, form fields, JSON bodies, route parameters and files. This page shows the most common ways to read them. For all the request features, see [Request](basic-application-modules/request).
 
 ### Data properties
 In a controller or middleware, there are three main properties to retrieve request data:
 
 - `$this->get` - parameters sent in the query string (GET).
 - `$this->post` - parameters sent in the request body (POST).
-- `$this->params` - parameters from dynamic route segments (see [Routes](docs/%%version%%/basic-application-modules/routes#route-parameters)).
+- `$this->params` - parameters from dynamic route segments (see [Routes](basic-application-modules/routes#route-parameters)).
 
-All of them are [Elements](docs/%%version%%/forms-and-data/element), so you can use all the Element methods with them.
+All of them are [Elements](forms-and-data/element), so you can use all the Element methods with them.
 
 _Example 1_
 **view**
@@ -90,7 +90,7 @@ Files are not part of the request data. Use `getFile()` or `getFiles()`:
 $avatar = $this->request->getFile('avatar');
 ```
 
-See [File uploads](docs/%%version%%/extra/file-uploads) to validate and save them.
+See [File uploads](extra/file-uploads) to validate and save them.
 
 ### Old input
 When a form fails validation, it is a good practice to fill it again with the data the user sent. Flash the inputs with `withInputs()` and read them with `old()`:

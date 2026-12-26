@@ -5,7 +5,7 @@
 ### Introduction
 Plugins are packages that add new features to your Glowie application. A plugin can register routes, Firefly commands, Skeltch directives, publish configuration files and views, and more.
 
-Glowie has some official plugins, like [Reactables](docs/%%version%%/plugins/reactables), [Deploy](docs/%%version%%/plugins/deploy), [Sentry](docs/%%version%%/plugins/sentry) and [Debugger](docs/%%version%%/plugins/debugger). You can also create your own.
+Glowie has some official plugins, like [Reactables](plugins/reactables), [Deploy](plugins/deploy), [Sentry](plugins/sentry) and [Debugger](plugins/debugger). You can also create your own.
 
 ### Installing plugins
 Plugins are installed with Composer. After installing, add the plugin class to the `plugins` setting of your `app/config/Config.php` file. Plugins that should run only in the development environment (like debugging tools) go in the `dev_plugins` setting instead.
@@ -67,7 +67,7 @@ class MyPlugin extends Plugin
 Plugins are registered after the configuration, languages and routes are loaded, and before the request is handled.
 
 #### Registering routes
-Use the [Rails](docs/%%version%%/basic-application-modules/routes) methods to add routes:
+Use the [Rails](basic-application-modules/routes) methods to add routes:
 
 ```php
 use Glowie\Core\Http\Rails;
@@ -80,7 +80,7 @@ public function register()
 ```
 
 #### Registering commands
-Use `Firefly::custom()` to add [Firefly commands](docs/%%version%%/extra/cli). The first argument is a namespace for your commands and the second one is the command class, which must extend `Glowie\Core\CLI\Command`.
+Use `Firefly::custom()` to add [Firefly commands](extra/cli). The first argument is a namespace for your commands and the second one is the command class, which must extend `Glowie\Core\CLI\Command`.
 
 ```php
 use Glowie\Core\CLI\Firefly;
@@ -101,7 +101,7 @@ php firefly my-plugin:clear-logs
 Custom commands are also listed in the `php firefly help` command.
 
 #### Registering Skeltch directives
-Use `Skeltch::directive()` to add custom [Skeltch](docs/%%version%%/extra/skeltch) tags:
+Use `Skeltch::directive()` to add custom [Skeltch](extra/skeltch) tags:
 
 ```php
 use Glowie\Core\View\Skeltch;

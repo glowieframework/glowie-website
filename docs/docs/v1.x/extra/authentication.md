@@ -8,10 +8,10 @@ Glowie has built-in tools to authenticate the users of your application:
 - The **Authenticator** handles session-based authentication, for traditional web applications.
 - The **Authorizator** handles token-based authentication with [JSON Web Tokens](https://jwt.io) (JWT), for APIs, mobile apps and SPAs.
 
-Both of them check the user credentials against a [model](docs/%%version%%/forms-and-data/models), and passwords are verified with PHP `password_verify()`.
+Both of them check the user credentials against a [model](forms-and-data/models), and passwords are verified with PHP `password_verify()`.
 
 ### Configuration
-Authentication is configured in the `auth` group of your [App configuration](docs/%%version%%/getting-started/app-configuration). Each key is a **guard**: a set of settings that tells Glowie where to find your users.
+Authentication is configured in the `auth` group of your [App configuration](getting-started/app-configuration). Each key is a **guard**: a set of settings that tells Glowie where to find your users.
 
 ```php
 'auth' => [
@@ -46,7 +46,7 @@ A new Glowie project already comes with a `Users` model and migrations to create
 php firefly migrate
 ```
 
-Passwords must be stored as hashes created by `password_hash()`. The `Users` model already does it for you with the `password` [mutator](docs/%%version%%/forms-and-data/models#mutators):
+Passwords must be stored as hashes created by `password_hash()`. The `Users` model already does it for you with the `password` [mutator](forms-and-data/models#mutators):
 
 ```php
 use Glowie\Models\Users;
@@ -72,7 +72,7 @@ $auth = auth('admin');
 You can also create the instance with `new Glowie\Core\Tools\Authenticator('admin')` or `Authenticator::make('admin')`.
 
 #### Logging in
-Use `login()` with the user login and password. It returns `true` on success or `false` on failure. On success, the user ID is stored encrypted in the [session](docs/%%version%%/forms-and-data/session), and the session ID is regenerated.
+Use `login()` with the user login and password. It returns `true` on success or `false` on failure. On success, the user ID is stored encrypted in the [session](forms-and-data/session), and the session ID is regenerated.
 
 ```php
 public function login()
@@ -171,7 +171,7 @@ $id = auth()->getUserId();
 auth()->refresh();
 ```
 
-In [Skeltch](docs/%%version%%/extra/skeltch) views:
+In [Skeltch](extra/skeltch) views:
 
 ```html
 { auth }
@@ -205,7 +205,7 @@ auth()->impersonate('customer@example.com');
 > Never call `impersonate()` with data sent by users without checking their permissions first.
 
 #### Protecting routes
-Use the `Authenticate` [middleware](docs/%%version%%/basic-application-modules/middlewares), which comes with every Glowie installation. If the user is not logged in, it returns a **401 Unauthorized** error (or a JSON error).
+Use the `Authenticate` [middleware](basic-application-modules/middlewares), which comes with every Glowie installation. If the user is not logged in, it returns a **401 Unauthorized** error (or a JSON error).
 
 ```php
 use Glowie\Middlewares\Authenticate;

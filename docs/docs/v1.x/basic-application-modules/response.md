@@ -82,7 +82,7 @@ $this->response->fail(); // 500
 To get the current status code, use `getStatusCode()`.
 
 > [!TIP]
-> Setting the status code only changes the response code. To stop the request and show your [error page](docs/%%version%%/extra/error-handling), use `abort(404)` instead.
+> Setting the status code only changes the response code. To stop the request and show your [error page](extra/error-handling), use `abort(404)` instead.
 
 ### Setting the response body
 Setting the body **replaces** any content already printed in the current request.
@@ -174,7 +174,7 @@ return back();
 > A redirect does not stop the execution of your code. Always `return` right after a redirect.
 
 ### Flashing data
-You can attach [flash data](docs/%%version%%/forms-and-data/session#flash-data) to a response, usually before a redirect. Flash data is stored in the session and removed as soon as it is read.
+You can attach [flash data](forms-and-data/session#flash-data) to a response, usually before a redirect. Flash data is stored in the session and removed as soon as it is read.
 
 ```php
 // Flashes any key
@@ -207,4 +207,4 @@ $name = request()->old('name');
 ```
 
 ### CORS
-Cross-Origin Resource Sharing headers are applied automatically to every response, based on the `cors` group of your [App configuration](docs/%%version%%/getting-started/app-configuration). Preflight `OPTIONS` requests receive a `204 No Content` response right away. See [CSRF & CORS](docs/%%version%%/forms-and-data/csrf-protection#cors).
+Cross-Origin Resource Sharing headers are applied automatically to every response, based on the `cors` group of your [App configuration](getting-started/app-configuration). Preflight `OPTIONS` requests receive a `204 No Content` response right away. See [CSRF & CORS](forms-and-data/csrf-protection#cors).

@@ -74,12 +74,12 @@ Just like in controllers, services have properties with data from the current re
 
 | Property | Description |
 | --- | --- |
-| `$this->get` | An [Element](docs/%%version%%/forms-and-data/element) with the GET (query string) parameters. |
+| `$this->get` | An [Element](forms-and-data/element) with the GET (query string) parameters. |
 | `$this->post` | An Element with the POST parameters. |
-| `$this->params` | An Element with the [route parameters](docs/%%version%%/basic-application-modules/routes). |
-| `$this->request` | The current [Request](docs/%%version%%/basic-application-modules/request) instance. |
+| `$this->params` | An Element with the [route parameters](basic-application-modules/routes). |
+| `$this->request` | The current [Request](basic-application-modules/request) instance. |
 | `$this->route` | The name of the current route. |
-| `$this->session` | A [Session](docs/%%version%%/forms-and-data/session) instance. |
+| `$this->session` | A [Session](forms-and-data/session) instance. |
 
 _Example_
 ```php
@@ -95,7 +95,7 @@ class ProductService extends Service
 ```
 
 > [!NOTE]
-> When the service runs in the command line (like in a command or a [job](docs/%%version%%/extra/queues)), there is no request. The `get`, `post`, `request` and `session` properties are empty Elements.
+> When the service runs in the command line (like in a command or a [job](extra/queues)), there is no request. The `get`, `post`, `request` and `session` properties are empty Elements.
 
 > [!TIP]
 > To make your services easier to reuse, prefer receiving the data as method arguments instead of reading it from the request directly.

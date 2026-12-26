@@ -11,7 +11,7 @@ After installing Glowie, you should configure your application before starting. 
 ### Environment config
 In the root folder of your project there is a `.env` file. This is where the settings for the current environment are stored. Each environment (your machine, staging, production...) should have its own `.env` file, as some settings change from one to another.
 
-If the file does not exist yet, copy `.env.example` to `.env`, or let [Firefly](docs/%%version%%/extra/cli) do it for you (it also generates the secret keys):
+If the file does not exist yet, copy `.env.example` to `.env`, or let [Firefly](extra/cli) do it for you (it also generates the secret keys):
 
 ```plaintext
 php firefly init
@@ -41,11 +41,11 @@ If a variable is already defined in the server environment (for example, set by 
 
 | Key | Description |
 | --- | --- |
-| `APP_ENV` | Current environment name. Use `development` locally to enable [dev plugins](docs/%%version%%/extra/plugins). |
+| `APP_ENV` | Current environment name. Use `development` locally to enable [dev plugins](extra/plugins). |
 | `APP_URL` | Your application URL. Used when generating URLs from the CLI. |
 | `APP_DEBUG` | Shows detailed error pages when `true`. **Always** set it to `false` in production. |
-| `APP_MAINTENANCE` | Puts the application under [maintenance mode](docs/%%version%%/extra/maintenance-mode). |
-| `APP_KEY` / `APP_TOKEN` | Secret keys used by [encryption](docs/%%version%%/extra/encryption), sessions and authentication. |
+| `APP_MAINTENANCE` | Puts the application under [maintenance mode](extra/maintenance-mode). |
+| `APP_KEY` / `APP_TOKEN` | Secret keys used by [encryption](extra/encryption), sessions and authentication. |
 | `MAINTENANCE_KEY` | Secret key to bypass the maintenance mode. |
 | `DB_DRIVER` | Default database driver: `mysql`, `pgsql`, `sqlite` or `sqlsrv`. |
 | `DB_HOST`, `DB_PORT` | Database server address and port. |
@@ -117,7 +117,7 @@ Current environment name, read from `APP_ENV`. When it is `development`, the `de
 #### Maintenance
 
 **maintenance.enabled**
-Enables the application [maintenance mode](docs/%%version%%/extra/maintenance-mode).
+Enables the application [maintenance mode](extra/maintenance-mode).
 
 **maintenance.bypass_key**
 Secret key to bypass the maintenance mode and access the application during downtime.
@@ -125,7 +125,7 @@ Secret key to bypass the maintenance mode and access the application during down
 #### Skeltch
 
 **skeltch.enabled**
-Enables the [Skeltch](docs/%%version%%/extra/skeltch) templating engine to compile your application views.
+Enables the [Skeltch](extra/skeltch) templating engine to compile your application views.
 
 **skeltch.cache**
 Enables compiled views caching. This is highly recommended in a production environment.
@@ -147,7 +147,7 @@ Folder where the error log files are stored. One file is created per day, named 
 **error_reporting.ignore_deprecations**
 Ignores PHP deprecation warnings.
 
-See [Error handling](docs/%%version%%/extra/error-handling) for more information.
+See [Error handling](extra/error-handling) for more information.
 
 #### Session
 
@@ -233,7 +233,7 @@ _Example_
 ]
 ```
 
-See [Databases](docs/%%version%%/forms-and-data/databases) for more information.
+See [Databases](forms-and-data/databases) for more information.
 
 #### Authentication
 
@@ -244,12 +244,12 @@ The authentication guards. Each guard name is a key with the following settings:
 - **user_field** - Name of the field used as the username (like `email`).
 - **password_field** - Name of the field with the password hash.
 
-See [Authentication](docs/%%version%%/extra/authentication).
+See [Authentication](extra/authentication).
 
 #### Migrations
 
 **migrations.table**
-Name of the table used to track the applied database migrations. See [Migrations](docs/%%version%%/extra/migrations).
+Name of the table used to track the applied database migrations. See [Migrations](extra/migrations).
 
 #### Queue
 
@@ -265,7 +265,7 @@ Maximum number of attempts to run a failed job.
 **queue.keep_log**
 Time (in seconds) to keep successful jobs in the queue table.
 
-See [Queues](docs/%%version%%/extra/queues).
+See [Queues](extra/queues).
 
 #### Cache
 
@@ -281,7 +281,7 @@ Location of the cache file (`file` driver only).
 **cache.connection**
 Database connection name (`database` driver only).
 
-See [Cache](docs/%%version%%/extra/cache).
+See [Cache](extra/cache).
 
 #### CORS
 
@@ -306,7 +306,7 @@ Preflight request cache time, in seconds.
 **cors.allow_credentials**
 Allows credentials (like cookies) to be exposed.
 
-See [CSRF & CORS](docs/%%version%%/forms-and-data/csrf-protection).
+See [CSRF & CORS](forms-and-data/csrf-protection).
 
 #### Plugins
 
@@ -314,14 +314,14 @@ See [CSRF & CORS](docs/%%version%%/forms-and-data/csrf-protection).
 Array of classnames of your application plugins.
 
 **dev_plugins**
-Array of classnames of plugins that are loaded only when `env` is `development`, like the [Debugger](docs/%%version%%/plugins/debugger).
+Array of classnames of plugins that are loaded only when `env` is `development`, like the [Debugger](plugins/debugger).
 
-See [Plugins](docs/%%version%%/extra/plugins).
+See [Plugins](extra/plugins).
 
 #### Sandbox
 
 **sandbox.alias**
-Array of class aliases available in the Firefly Sandbox REPL. See [CLI](docs/%%version%%/extra/cli).
+Array of class aliases available in the Firefly Sandbox REPL. See [CLI](extra/cli).
 
 #### Other settings
 
@@ -329,7 +329,7 @@ Array of class aliases available in the Firefly Sandbox REPL. See [CLI](docs/%%v
 Your application URL. Since there is no request in the CLI, this URL is used to generate links from commands, jobs and scheduled tasks.
 
 **other.language**
-Default language used in [internationalization](docs/%%version%%/extra/internationalization).
+Default language used in [internationalization](extra/internationalization).
 
 **other.timezone**
 Default timezone used by PHP date functions. Must be a valid [PHP timezone](https://php.net/manual/en/timezones.php).

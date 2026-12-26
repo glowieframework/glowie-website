@@ -24,7 +24,7 @@ $encrypted = encrypt('my secret data');
 $data = decrypt($encrypted); // my secret data
 ```
 
-The same methods are available in the [Util](docs/%%version%%/extra/util) class, as `Util::encryptString()` and `Util::decryptString()`.
+The same methods are available in the [Util](extra/util) class, as `Util::encryptString()` and `Util::decryptString()`.
 
 #### Custom token
 By default, the `APP_TOKEN` is used. You can use a different token as the third argument, to encrypt some data with its own secret. The same token must be used to decrypt it.
@@ -44,10 +44,10 @@ Many features of Glowie have built-in encryption:
 
 | Feature | How to use |
 | --- | --- |
-| [Session](docs/%%version%%/forms-and-data/session) | `$this->session->setEncrypted('key', $value)` and `getEncrypted('key')`. |
-| [Cookies](docs/%%version%%/forms-and-data/cookies) | `cookies()->setEncrypted('key', $value)` and `getEncrypted('key')`. |
-| [Models](docs/%%version%%/forms-and-data/models) | The `encrypted` mutator encrypts a field when saving, and the `encrypted` cast decrypts it when reading. |
-| [Environment](docs/%%version%%/getting-started/app-configuration) | `php firefly encrypt-env` creates an encrypted copy of your `.env` file. |
+| [Session](forms-and-data/session) | `$this->session->setEncrypted('key', $value)` and `getEncrypted('key')`. |
+| [Cookies](forms-and-data/cookies) | `cookies()->setEncrypted('key', $value)` and `getEncrypted('key')`. |
+| [Models](forms-and-data/models) | The `encrypted` mutator encrypts a field when saving, and the `encrypted` cast decrypts it when reading. |
+| [Environment](getting-started/app-configuration) | `php firefly encrypt-env` creates an encrypted copy of your `.env` file. |
 
 _Example: encrypted model field_
 ```php
@@ -64,7 +64,7 @@ class Users extends Model
 ```
 
 ### Hashing passwords
-Encryption is reversible: anyone with your keys can decrypt the data. **Passwords must never be encrypted.** Use a one-way hash instead, with PHP's `password_hash()` and `password_verify()` functions, or the `password` mutator of [Models](docs/%%version%%/forms-and-data/models).
+Encryption is reversible: anyone with your keys can decrypt the data. **Passwords must never be encrypted.** Use a one-way hash instead, with PHP's `password_hash()` and `password_verify()` functions, or the `password` mutator of [Models](forms-and-data/models).
 
 ```php
 $hash = password_hash($password, PASSWORD_DEFAULT);
@@ -74,7 +74,7 @@ if (password_verify($password, $hash)) {
 }
 ```
 
-The [Authentication](docs/%%version%%/extra/authentication) tools already check passwords hashed this way.
+The [Authentication](extra/authentication) tools already check passwords hashed this way.
 
 > [!NOTE]
 > Since the same value gives a different result each time it is encrypted, you cannot search the database for an encrypted value (like `where('token', encrypt($token))`). Store a hash of the value in another column if you need to search it.

@@ -65,7 +65,7 @@ $mail->send('Welcome!', 'Thanks for signing up.', false);
 > At least one recipient is required. If no `To` address was added, the Mailer throws an `Exception`.
 
 #### Using a view as template
-Use `sendView()` to render a [view](docs/%%version%%/basic-application-modules/views) as the email body. The view path is relative to `app/views`, and the parameters are sent to the view, just like in a controller. The email is always sent as HTML.
+Use `sendView()` to render a [view](basic-application-modules/views) as the email body. The view path is relative to `app/views`, and the parameters are sent to the view, just like in a controller. The email is always sent as HTML.
 
 _Example_
 ```php
@@ -122,7 +122,7 @@ $mail->addTo('john@example.com')
 > If the file does not exist or is not readable, a `Glowie\Core\Exception\FileException` is thrown.
 
 ### Sending mail in the background
-Sending an email can take some time and slow down your responses. You can send it in a [queue](docs/%%version%%/extra/queues) instead. The base project comes with a `SendMail` job in `app/jobs`:
+Sending an email can take some time and slow down your responses. You can send it in a [queue](extra/queues) instead. The base project comes with a `SendMail` job in `app/jobs`:
 
 ```php
 namespace Glowie\Jobs;
@@ -156,4 +156,4 @@ SendMail::make([
 ])->dispatch();
 ```
 
-The email is sent when the queue is processed with the `php firefly queue` command. See [Queues](docs/%%version%%/extra/queues) to learn more.
+The email is sent when the queue is processed with the `php firefly queue` command. See [Queues](extra/queues) to learn more.

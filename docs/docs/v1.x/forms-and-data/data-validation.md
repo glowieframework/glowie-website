@@ -41,7 +41,7 @@ public function store()
 > [!NOTE]
 > Rules are always given as an array, like `['required', 'email']`. A single rule can also be given as a string, like `'required'`.
 
-The same `validate()` method is available in [Elements](docs/%%version%%/forms-and-data/element), [Sessions](docs/%%version%%/forms-and-data/session), [Cookies](docs/%%version%%/forms-and-data/cookies), [Collections](docs/%%version%%/extra/collections) and [Models](docs/%%version%%/forms-and-data/models).
+The same `validate()` method is available in [Elements](forms-and-data/element), [Sessions](forms-and-data/session), [Cookies](forms-and-data/cookies), [Collections](extra/collections) and [Models](forms-and-data/models).
 
 ### Creating a validator
 To validate any data, create a new instance of `Glowie\Core\Tools\Validator` or use the `validator()` helper:
@@ -120,7 +120,7 @@ $isValid = $validator->validateFields($data, [
 Errors are stored using the full path of each item, like `items.1.name`, and also using the wildcard field name.
 
 ### Retrieving validation errors
-After a validation, get the failures with `getErrors()`. It returns a [Collection](docs/%%version%%/extra/collections) with the field names as keys and arrays of failed rule names as values.
+After a validation, get the failures with `getErrors()`. It returns a [Collection](extra/collections) with the field names as keys and arrays of failed rule names as values.
 
 _Example_
 ```php
@@ -165,7 +165,7 @@ $messages->all();
 $messages->get('email');
 ```
 
-Messages are read from your [language files](docs/%%version%%/extra/internationalization), in the `validation` group, using the rule name as the key. Use `:field` in the message to print the field name. If there is no message for a rule, a default message in English is used, like `The email field failed the email validation rule.`
+Messages are read from your [language files](extra/internationalization), in the `validation` group, using the rule name as the key. Use `:field` in the message to print the field name. If there is no message for a rule, a default message in English is used, like `The email field failed the email validation rule.`
 
 _Example: app/languages/en.php_
 ```php
@@ -426,7 +426,7 @@ The file must match one of the given MIME types. You can use wildcards, like `mi
 The file must not match any of the given MIME types.
 
 > [!TIP]
-> To validate uploaded files, the [Uploader](docs/%%version%%/extra/file-uploads) is usually a better choice, since it already checks extensions, MIME types and sizes.
+> To validate uploaded files, the [Uploader](extra/file-uploads) is usually a better choice, since it already checks extensions, MIME types and sizes.
 
 ### Custom rules
 You can create your own rules with `Validator::setCustomRule()`. The rule is available in all validator instances.
@@ -449,7 +449,7 @@ $validator->validate(8, ['even']); // true
 $validator->validate(9, ['divisible:3']); // true
 ```
 
-Use the rule name directly, or with the `custom:` prefix (`custom:even`). Parameters are only passed when the rule name is used directly. Rule names are not case-sensitive. Register your custom rules in a [plugin](docs/%%version%%/extra/plugins) or in the `init()` method of your `BaseController`.
+Use the rule name directly, or with the `custom:` prefix (`custom:even`). Parameters are only passed when the rule name is used directly. Rule names are not case-sensitive. Register your custom rules in a [plugin](extra/plugins) or in the `init()` method of your `BaseController`.
 
 #### Static methods as rules
 You can also use a static method of any class as a rule, with the `Class::method` syntax. The method receives the value and the parameters, like custom rules.

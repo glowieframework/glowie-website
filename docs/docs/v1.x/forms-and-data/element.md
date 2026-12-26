@@ -122,7 +122,7 @@ echo $element; // prints as JSON
 To dump the Element content for debugging (and stop the execution), use `$element->dump()`.
 
 ### Validating data
-Elements can validate their own data. See [Data validation](docs/%%version%%/forms-and-data/data-validation).
+Elements can validate their own data. See [Data validation](forms-and-data/data-validation).
 
 ```php
 $element = element(['email' => 'contact@example.com']);

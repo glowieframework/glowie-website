@@ -132,7 +132,8 @@ class ButterDocs
             http_response_code(404);
             return view('404', [
                 'title' => get_lang('not_found', 'Page not found') . ' | ' . get_config('application', 'ButterDocs'),
-                'base_url' => $this->baseUrl
+                'base_url' => $this->baseUrl,
+                'version' => $this->version,
             ]);
         }
 
@@ -223,7 +224,8 @@ class ButterDocs
             'base_url' => $this->baseUrl,
             'version' => $this->version,
             'version_list' => array_reverse($this->versionList),
-            'last_version' => $this->lastVersion
+            'last_version' => $this->lastVersion,
+            'git' => '',
         ]);
     }
 

@@ -3,7 +3,7 @@
 [toc]
 
 ### Introduction
-Almost every web application works with a database. Glowie makes it easy with a fluent [query builder](docs/%%version%%/forms-and-data/query-builder) called **Kraken**, an ORM based on [models](docs/%%version%%/forms-and-data/models), a [schema builder](docs/%%version%%/extra/skeleton) and [migrations](docs/%%version%%/extra/migrations).
+Almost every web application works with a database. Glowie makes it easy with a fluent [query builder](forms-and-data/query-builder) called **Kraken**, an ORM based on [models](forms-and-data/models), a [schema builder](extra/skeleton) and [migrations](extra/migrations).
 
 All of them connect through [PDO](https://php.net/manual/en/book.pdo.php), and the following databases are supported:
 
@@ -15,7 +15,7 @@ All of them connect through [PDO](https://php.net/manual/en/book.pdo.php), and t
 | SQL Server | `sqlsrv` | 1433 | `pdo_sqlsrv` or `pdo_dblib` |
 
 ### Configuration
-Database connections are configured in the `database` group of your [App configuration](docs/%%version%%/getting-started/app-configuration). Each connection has a name, and the `default` connection is used when no name is given. Its credentials are read from the `.env` file:
+Database connections are configured in the `database` group of your [App configuration](getting-started/app-configuration). Each connection has a name, and the `default` connection is used when no name is given. Its credentials are read from the `.env` file:
 
 ```plaintext
 DB_DRIVER="mysql"
@@ -81,7 +81,7 @@ php firefly test-database --connection=reports
 ```
 
 ### Running queries
-The `db()` helper returns a [Kraken](docs/%%version%%/forms-and-data/query-builder) instance. Set the table and build your query:
+The `db()` helper returns a [Kraken](forms-and-data/query-builder) instance. Set the table and build your query:
 
 ```php
 $users = db()->table('users')->where('active', true)->fetchAll();
@@ -120,7 +120,7 @@ db()->prepared('UPDATE users SET name = ? WHERE id = ?', ['Glowie', 10], false);
 To escape values and identifiers manually, use `escape()` and `escapeIdentifier()`.
 
 ### Returned rows
-Rows are returned as `DbRow` objects, which are [Elements](docs/%%version%%/forms-and-data/element). Access columns as properties:
+Rows are returned as `DbRow` objects, which are [Elements](forms-and-data/element). Access columns as properties:
 
 ```php
 $user = db()->table('users')->where('id', 1)->fetchRow();

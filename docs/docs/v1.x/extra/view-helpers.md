@@ -62,7 +62,7 @@ _Example_
 > If you call a helper that does not exist, a `BadMethodCallException` is thrown.
 
 ### Global helper functions
-Besides your custom view helpers, all the framework [helper functions](docs/%%version%%/extra/helpers) (like `url()`, `route()`, `asset()`, `__()` and `config()`) and the `Util` class can be used in views.
+Besides your custom view helpers, all the framework [helper functions](extra/helpers) (like `url()`, `route()`, `asset()`, `__()` and `config()`) and the `Util` class can be used in views.
 
 ```html
 <a href="<?php echo route('home'); ?>"><?php echo __('menu.home'); ?></a>

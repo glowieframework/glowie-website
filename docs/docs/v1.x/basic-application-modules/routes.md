@@ -172,7 +172,7 @@ Rails::addRedirect('old-page', url('new-page'), Response::HTTP_MOVED_PERMANENTLY
 ```
 
 ### Protected routes
-Routes can be protected by [middlewares](docs/%%version%%/basic-application-modules/middlewares). Use `Rails::addProtectedRoute()`. The second parameter is a middleware classname (or an array of them), and the remaining parameters are the same as `Rails::addRoute()`. If no middleware is given, `Glowie\Middlewares\Authenticate` is used.
+Routes can be protected by [middlewares](basic-application-modules/middlewares). Use `Rails::addProtectedRoute()`. The second parameter is a middleware classname (or an array of them), and the remaining parameters are the same as `Rails::addRoute()`. If no middleware is given, `Glowie\Middlewares\Authenticate` is used.
 
 ```php
 use Glowie\Controllers\Dashboard;
@@ -233,7 +233,7 @@ Rails::addResource('photos', Photos::class, ['create', 'edit']);
 ```
 
 > [!TIP]
-> HTML forms only send GET and POST requests. To call the `update` and `destroy` routes from a form, send a hidden `_method` field with `PUT`, `PATCH` or `DELETE`. See [Request](docs/%%version%%/basic-application-modules/request#request-method).
+> HTML forms only send GET and POST requests. To call the `update` and `destroy` routes from a form, send a hidden `_method` field with `PUT`, `PATCH` or `DELETE`. See [Request](basic-application-modules/request#request-method).
 
 Use `php firefly create-controller --name=Photos -resource` to create a controller with all these actions.
 
@@ -367,7 +367,7 @@ To get a URL relative to the application base URL, use the `url()` helper:
 url('blog/10'); // https://myapp.com/blog/10
 ```
 
-In [Skeltch](docs/%%version%%/extra/skeltch) views, use `{ route('blog-show', ['id' => 10]) }` and `{ url('blog/10') }`.
+In [Skeltch](extra/skeltch) views, use `{ route('blog-show', ['id' => 10]) }` and `{ url('blog/10') }`.
 
 ### Getting route information
 The `Rails` class has some useful methods to inspect the routes:

@@ -12,10 +12,10 @@ $names = collect(['john', 'jane', 'bob'])
     ->implode(', '); // John, Jane
 ```
 
-Many parts of Glowie return Collections. For example, the [Query Builder](docs/%%version%%/forms-and-data/query-builder) `fetchAll()` method and [Models](docs/%%version%%/forms-and-data/models) return results as Collections.
+Many parts of Glowie return Collections. For example, the [Query Builder](forms-and-data/query-builder) `fetchAll()` method and [Models](forms-and-data/models) return results as Collections.
 
 > [!NOTE]
-> Collections are very similar to [Elements](docs/%%version%%/forms-and-data/element). Use Elements for a single object with properties (like a user), and Collections for lists of items.
+> Collections are very similar to [Elements](forms-and-data/element). Use Elements for a single object with properties (like a user), and Collections for lists of items.
 
 ### Creating Collections
 Use the `collect()` helper, the static `make()` method or create a new instance. Set the second argument to `true` to convert nested arrays into Collections too.
@@ -356,7 +356,7 @@ $collection->when($request->has('tag'), function ($collection) use ($request) {
 ```
 
 ### Pagination
-`paginate()` returns an Element with the pagination data of the Collection. The arguments are the current page, the number of results per page and an optional pages range. The `data` and `pages` properties are Collections. See [Util::paginateArray()](docs/%%version%%/extra/util) for all the returned properties.
+`paginate()` returns an Element with the pagination data of the Collection. The arguments are the current page, the number of results per page and an optional pages range. The `data` and `pages` properties are Collections. See [Util::paginateArray()](extra/util) for all the returned properties.
 
 ```php
 $page = $posts->paginate(2, 10);
@@ -388,7 +388,7 @@ $collection->dump(); // dumps the data and stops the script
 Collections can also be returned directly as JSON with `json_encode()` or the `response()` helper.
 
 ### Validation
-Collections can validate their data with the [Validator](docs/%%version%%/forms-and-data/data-validation).
+Collections can validate their data with the [Validator](forms-and-data/data-validation).
 
 `validate()` validates each key with its own rules. The arguments are the rules, `$bail` (stop validating a field after the first error), `$bailAll` (stop validating all fields after the first error) and custom error messages.
 

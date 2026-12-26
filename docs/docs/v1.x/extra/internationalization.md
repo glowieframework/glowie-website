@@ -8,7 +8,7 @@ Glowie has a simple, yet powerful, way to build multi-language applications. You
 ### Creating a language file
 Language files are stored in the `app/languages` folder. Create a PHP file named after the language, like `en.php` or `pt-br.php`.
 
-From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to create a new language file:
+From [Firefly](extra/cli) CLI you can use the following command to create a new language file:
 
 ```plaintext
 php firefly create-language --name=pt-br
@@ -53,7 +53,7 @@ return [
 ```
 
 ### Default language
-The default language is set in the `other.language` setting of your [App configuration](docs/%%version%%/getting-started/app-configuration). It must match the name of a language file.
+The default language is set in the `other.language` setting of your [App configuration](getting-started/app-configuration). It must match the name of a language file.
 
 ```php
 'other' => [
@@ -70,7 +70,7 @@ echo __('welcome'); // Welcome to my app!
 echo __('menu.home'); // Home
 ```
 
-In [Skeltch](docs/%%version%%/extra/skeltch) views, use `{ translate('menu.home') }` or `{{ __('menu.home') }}`.
+In [Skeltch](extra/skeltch) views, use `{ translate('menu.home') }` or `{{ __('menu.home') }}`.
 
 You can also use `Babel::get()`, which receives the same parameters.
 
@@ -106,7 +106,7 @@ echo __('welcome'); // Bem-vindo ao meu app!
 echo Babel::getActiveLanguage(); // pt-br
 ```
 
-The active language is not saved between requests. A common approach is to store the user preference in the [session](docs/%%version%%/forms-and-data/session) or a [cookie](docs/%%version%%/forms-and-data/cookies), and set it in a [middleware](docs/%%version%%/basic-application-modules/middlewares) or in the `init()` method of your `BaseController`:
+The active language is not saved between requests. A common approach is to store the user preference in the [session](forms-and-data/session) or a [cookie](forms-and-data/cookies), and set it in a [middleware](basic-application-modules/middlewares) or in the `init()` method of your `BaseController`:
 
 ```php
 public function init()
@@ -119,5 +119,5 @@ public function init()
 ### Framework messages
 Some framework features also read strings from your language files:
 
-- The `errors` group is used by the default [error pages](docs/%%version%%/extra/error-handling#translating-the-default-error-pages) and the built-in middlewares.
-- The `validation` group is used by the [validation messages](docs/%%version%%/forms-and-data/data-validation#error-messages).
+- The `errors` group is used by the default [error pages](extra/error-handling#translating-the-default-error-pages) and the built-in middlewares.
+- The `validation` group is used by the [validation messages](forms-and-data/data-validation#error-messages).

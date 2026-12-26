@@ -7,13 +7,13 @@ Glowie is a powerful and lightweight PHP framework for building web applications
 ### Where to start?
 If this is your first time with Glowie, follow these pages in order:
 
-1. [Requirements](docs/%%version%%/getting-started/requirements) - check what your server needs.
-2. [Installation](docs/%%version%%/getting-started/installation) - create your first project.
-3. [Basic MVC concepts](docs/%%version%%/getting-started/basic-mvc-concepts) - understand how a request flows through the framework.
-4. [Folder structure](docs/%%version%%/getting-started/folder-structure) - learn where everything lives.
-5. [App configuration](docs/%%version%%/getting-started/app-configuration) - set up your environment.
+1. [Requirements](getting-started/requirements) - check what your server needs.
+2. [Installation](getting-started/installation) - create your first project.
+3. [Basic MVC concepts](getting-started/basic-mvc-concepts) - understand how a request flows through the framework.
+4. [Folder structure](getting-started/folder-structure) - learn where everything lives.
+5. [App configuration](getting-started/app-configuration) - set up your environment.
 
-Then move on to [Routes](docs/%%version%%/basic-application-modules/routes), [Controllers](docs/%%version%%/basic-application-modules/controllers) and [Views](docs/%%version%%/basic-application-modules/views) to build your first pages.
+Then move on to [Routes](basic-application-modules/routes), [Controllers](basic-application-modules/controllers) and [Views](basic-application-modules/views) to build your first pages.
 
 ### Getting help
 If you have any doubts or suggestions, check out our [discussions page at GitHub](https://github.com/glowieframework/glowie/discussions).

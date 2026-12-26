@@ -10,7 +10,7 @@ Instead of defining all your request handling logic in the routes file, you orga
 ### Creating controllers
 A controller is a PHP class in the `Glowie\Controllers` namespace, stored in the `app/controllers` folder.
 
-From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to create a new controller:
+From [Firefly](extra/cli) CLI you can use the following command to create a new controller:
 
 ```plaintext
 php firefly create-controller --name=Users
@@ -41,7 +41,7 @@ class Users extends BaseController
 }
 ```
 
-The public methods of a controller are called [actions](docs/%%version%%/basic-application-modules/actions). To make an action reachable, link it to a URL in your [routes](docs/%%version%%/basic-application-modules/routes) file:
+The public methods of a controller are called [actions](basic-application-modules/actions). To make an action reachable, link it to a URL in your [routes](basic-application-modules/routes) file:
 
 ```php
 use Glowie\Controllers\Users;
@@ -71,7 +71,7 @@ If your controller handles a typical CRUD resource, use the `-resource` option t
 php firefly create-controller --name=Photos -resource
 ```
 
-Then register all the routes at once with `Rails::addResource()`. See [Resource routes](docs/%%version%%/basic-application-modules/routes#resource-routes).
+Then register all the routes at once with `Rails::addResource()`. See [Resource routes](basic-application-modules/routes#resource-routes).
 
 ### The BaseController
 `BaseController` is a default controller class located in `app/controllers/BaseController.php`, and every controller of your application extends it.
@@ -109,15 +109,15 @@ Every controller has the following properties available:
 
 | Property | Description |
 | --- | --- |
-| `$this->request` | The current [Request](docs/%%version%%/basic-application-modules/request) instance. |
-| `$this->response` | The current [Response](docs/%%version%%/basic-application-modules/response) instance. |
-| `$this->get` | An [Element](docs/%%version%%/forms-and-data/element) with the GET (query string) parameters. |
+| `$this->request` | The current [Request](basic-application-modules/request) instance. |
+| `$this->response` | The current [Response](basic-application-modules/response) instance. |
+| `$this->get` | An [Element](forms-and-data/element) with the GET (query string) parameters. |
 | `$this->post` | An Element with the POST parameters. |
-| `$this->params` | An Element with the [route parameters](docs/%%version%%/basic-application-modules/routes#route-parameters). |
-| `$this->session` | The [Session](docs/%%version%%/forms-and-data/session) instance. |
+| `$this->params` | An Element with the [route parameters](basic-application-modules/routes#route-parameters). |
+| `$this->session` | The [Session](forms-and-data/session) instance. |
 | `$this->route` | The name of the current route. |
 | `$this->view` | An Element with parameters shared with all views rendered by this controller. |
-| `$this->alias` | The argument of the [route alias](docs/%%version%%/basic-application-modules/routes#aliases), if any. |
+| `$this->alias` | The argument of the [route alias](basic-application-modules/routes#aliases), if any. |
 
 _Example_
 ```php
@@ -130,7 +130,7 @@ public function show()
 ```
 
 ### Rendering views
-Controllers have methods to render [views](docs/%%version%%/basic-application-modules/views) and [layouts](docs/%%version%%/basic-application-modules/layouts):
+Controllers have methods to render [views](basic-application-modules/views) and [layouts](basic-application-modules/layouts):
 
 ```php
 // Renders app/views/users/index.phtml
@@ -153,7 +153,7 @@ return layout('default', 'users/index', ['users' => $users]);
 ```
 
 ### Validating requests
-Controllers have a `validate()` method to quickly validate the request data. If the validation fails, a **400 Bad Request** error is thrown automatically. See [Data validation](docs/%%version%%/forms-and-data/data-validation).
+Controllers have a `validate()` method to quickly validate the request data. If the validation fails, a **400 Bad Request** error is thrown automatically. See [Data validation](forms-and-data/data-validation).
 
 ```php
 public function store()
@@ -168,4 +168,4 @@ public function store()
 ```
 
 ### Avoiding the constructor
-You should not override the `__construct()` method in a controller, since the constructor is used for the core controller setup. Use the `init()` method instead. See [Actions](docs/%%version%%/basic-application-modules/actions#the-init-method).
+You should not override the `__construct()` method in a controller, since the constructor is used for the core controller setup. Use the `init()` method instead. See [Actions](basic-application-modules/actions#the-init-method).

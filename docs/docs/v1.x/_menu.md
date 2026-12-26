@@ -1,4 +1,5 @@
 [Documentation](./)
+[API Reference](../reference)
 [Website](https://glowie.gabrielsilva.dev.br)
 [GitHub](https://github.com/glowieframework/glowie)
 [Support](https://github.com/glowieframework/glowie/discussions)

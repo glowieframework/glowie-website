@@ -6,10 +6,10 @@
 Cookies are small pieces of data stored in the user's browser and sent back to your application on every request. Use them to remember preferences, like the theme or the language, between visits.
 
 > [!WARNING]
-> Users can read and change cookies. Never store sensitive data in plain cookies. Use [encrypted cookies](#encrypted-cookies) or the [session](docs/%%version%%/forms-and-data/session) instead.
+> Users can read and change cookies. Never store sensitive data in plain cookies. Use [encrypted cookies](#encrypted-cookies) or the [session](forms-and-data/session) instead.
 
 ### Cookies configuration
-The cookie settings are in the `cookies` group of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+The cookie settings are in the `cookies` group of your [App configuration](getting-started/app-configuration):
 
 ```php
 'cookies' => [
@@ -79,7 +79,7 @@ cookies()->setEncrypted('user_preferences', json_encode($preferences));
 $preferences = json_decode(cookies()->getEncrypted('user_preferences', '{}'), true);
 ```
 
-See [Encryption](docs/%%version%%/extra/encryption) for more information.
+See [Encryption](extra/encryption) for more information.
 
 ### Converting cookies
 ```php
@@ -88,4 +88,4 @@ $collection = cookies()->toCollection();
 $json = cookies()->toJson();
 ```
 
-Cookies can also be validated with `validate()`, like any [Element](docs/%%version%%/forms-and-data/data-validation).
+Cookies can also be validated with `validate()`, like any [Element](forms-and-data/data-validation).

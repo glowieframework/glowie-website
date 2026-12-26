@@ -34,7 +34,7 @@ When autoloading classes, remember that class names and their namespaces must ma
 Some core classes and functions are loaded globally, so you can use them anywhere **without** a `use` statement:
 
 - The `Env`, `Config`, `Babel` and `Util` classes.
-- All the [helper functions](docs/%%version%%/extra/helpers), like `config()`, `env()`, `__()`, `request()`, `response()` and `view()`.
+- All the [helper functions](extra/helpers), like `config()`, `env()`, `__()`, `request()`, `response()` and `view()`.
 
 ### Adding your own namespaces
 To autoload a custom folder, add it to the `autoload.psr-4` section of your `composer.json`:

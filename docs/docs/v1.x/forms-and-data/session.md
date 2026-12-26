@@ -8,7 +8,7 @@ HTTP is a stateless protocol: each request knows nothing about the previous ones
 Glowie uses the native PHP sessions, with secure settings applied automatically. Session data is stored in files on the server, and only the session ID is sent to the browser in a cookie.
 
 ### Session configuration
-The session settings are in the `session` group of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+The session settings are in the `session` group of your [App configuration](getting-started/app-configuration):
 
 ```php
 'session' => [
@@ -97,7 +97,7 @@ $message = $this->session->getFlash('message'); // "Profile updated!"
 $message = $this->session->getFlash('message'); // null, already deleted
 ```
 
-You can also flash data directly in a response, using `withFlash()`, `withMessage()`, `withError()` and `withInputs()`. See [Response](docs/%%version%%/basic-application-modules/response#flashing-data).
+You can also flash data directly in a response, using `withFlash()`, `withMessage()`, `withError()` and `withInputs()`. See [Response](basic-application-modules/response#flashing-data).
 
 ```php
 return back()->withMessage('Profile updated!');
@@ -120,7 +120,7 @@ $newId = $this->session->regenerateId();
 ```
 
 > [!TIP]
-> Regenerate the session ID whenever the user privileges change, like after login, to prevent session fixation attacks. The [Authenticator](docs/%%version%%/extra/authentication) already does this for you.
+> Regenerate the session ID whenever the user privileges change, like after login, to prevent session fixation attacks. The [Authenticator](extra/authentication) already does this for you.
 
 ### Persisting the session
 By default, the session cookie expires when the browser is closed. To keep the session alive for longer (like a "remember me" option), use `persist()`, passing the expiration time in seconds. You can use the `Cookies` constants.

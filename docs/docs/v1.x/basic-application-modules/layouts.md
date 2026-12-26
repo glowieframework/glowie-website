@@ -13,7 +13,7 @@ You can also store layouts inside subfolders. Just include the folder name when 
 ### Rendering layouts
 To render a layout from a controller, use `$this->renderLayout()` with the layout name (the extension is optional).
 
-You can also give a view to be rendered inside the layout as the second parameter (it works the same way as described in [Views](docs/%%version%%/basic-application-modules/views)).
+You can also give a view to be rendered inside the layout as the second parameter (it works the same way as described in [Views](basic-application-modules/views)).
 
 _Example_
 ```php
@@ -27,7 +27,7 @@ return layout('default', 'index');
 ```
 
 ### Placing the view content inside layouts
-In the layout file, print the content of the view using `$this->getView()`, or `{ content }` with [Skeltch](docs/%%version%%/extra/skeltch).
+In the layout file, print the content of the view using `$this->getView()`, or `{ content }` with [Skeltch](extra/skeltch).
 
 _Example_
 **controller**
@@ -84,7 +84,7 @@ $this->renderLayout('default', 'index', ['name' => 'Glowie']);
 </html>
 ```
 
-You can also share parameters with the layout using the controller `$this->view` object (see [Views](docs/%%version%%/basic-application-modules/views)).
+You can also share parameters with the layout using the controller `$this->view` object (see [Views](basic-application-modules/views)).
 
 ### Sending content from the view to the layout
 Since the view is rendered before the layout, the view can define pieces of content that the layout prints in specific places. This is useful for page titles, extra styles or scripts.

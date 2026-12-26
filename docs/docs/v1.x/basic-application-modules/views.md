@@ -55,7 +55,7 @@ $this->renderView('index', ['name' => 'Glowie']);
 <!-- Prints "Hello, Glowie!" -->
 ```
 
-Since views work like an [Element](docs/%%version%%/forms-and-data/element), you can also use `$this->get('name', 'default')` and `$this->has('name')` inside them.
+Since views work like an [Element](forms-and-data/element), you can also use `$this->get('name', 'default')` and `$this->has('name')` inside them.
 
 ### Sharing parameters with all views
 You can also set parameters as properties of the controller `$this->view` object. They are available in all views and layouts rendered by that controller from that moment on.
@@ -104,17 +104,17 @@ $this->renderPartial('components/alert', ['message' => 'Saved!']);
 ```
 
 ### Inline views
-To render a template string instead of a file, use `$this->renderInline()`. The string is compiled with [Skeltch](docs/%%version%%/extra/skeltch).
+To render a template string instead of a file, use `$this->renderInline()`. The string is compiled with [Skeltch](extra/skeltch).
 
 ```php
 $this->renderInline('<h1>Hello, {{ $this->name }}!</h1>', ['name' => 'Glowie']);
 ```
 
 ### View helpers
-You can create custom functions to use inside your views. See [View helpers](docs/%%version%%/extra/view-helpers).
+You can create custom functions to use inside your views. See [View helpers](extra/view-helpers).
 
 ### Taking your views to the next level
-If you want a cleaner way to write dynamic views, take a look at [Skeltch](docs/%%version%%/extra/skeltch), the Glowie built-in templating engine.
+If you want a cleaner way to write dynamic views, take a look at [Skeltch](extra/skeltch), the Glowie built-in templating engine.
 
 ```html
 <h2>Hello, {{ $this->name }}!</h2>

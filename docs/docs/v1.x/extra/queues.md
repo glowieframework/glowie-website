@@ -30,7 +30,7 @@ The queue settings are in the `queue` section of the `app/config/Config.php` fil
 
 | Setting | Description |
 | --- | --- |
-| `connection` | The [database connection](docs/%%version%%/forms-and-data/databases) where the queue table is. |
+| `connection` | The [database connection](forms-and-data/databases) where the queue table is. |
 | `table` | Name of the queue table. |
 | `max_attempts` | How many times a failed job is tried again before it is marked as failed. |
 | `keep_log` | How long (in seconds) successful jobs stay in the table before they are deleted. |
@@ -194,7 +194,7 @@ php firefly queue-watch --name=emails --interval=10
 ```
 
 > [!TIP]
-> In production, keep the queue watcher always running with a process manager like [Supervisor](http://supervisord.org) or a systemd service, so it starts again if it stops. Another option is to run `php firefly queue` every minute with the [Task scheduler](docs/%%version%%/extra/task-scheduling) or a cron job.
+> In production, keep the queue watcher always running with a process manager like [Supervisor](http://supervisord.org) or a systemd service, so it starts again if it stops. Another option is to run `php firefly queue` every minute with the [Task scheduler](extra/task-scheduling) or a cron job.
 
 You can also process the queue from your code with `Queue::process()`. The arguments are the queue name (defaults to `all`), the bail option and the verbose option (print messages in the console).
 
@@ -207,7 +207,7 @@ When a job throws an exception, Glowie:
 
 1. Calls the `fail()` method of the job, if it exists.
 2. Increments the job attempts and saves the error in the `errors` column of the queue table.
-3. Writes the error to the [application log](docs/%%version%%/extra/error-handling).
+3. Writes the error to the [application log](extra/error-handling).
 
 The job runs again the next time the queue is processed, until it reaches the `max_attempts` setting. After that, it is considered failed and does not run anymore.
 
@@ -242,7 +242,7 @@ Queue::delete($id);
 Successful jobs are deleted automatically after the time set in `keep_log`.
 
 ### Example: sending emails in the background
-The base project comes with a `SendMail` job, which sends an email with the [Mailer](docs/%%version%%/extra/sending-mail):
+The base project comes with a `SendMail` job, which sends an email with the [Mailer](extra/sending-mail):
 
 ```php
 use Glowie\Jobs\SendMail;

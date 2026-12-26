@@ -5,18 +5,18 @@
 ### Introduction
 Models are the layer of your application that works with the database. Each model represents a database table and has methods to retrieve, create, update and delete its rows, besides handling timestamps, soft deletes, type casting, mutators and relationships.
 
-Models extend the [Kraken query builder](docs/%%version%%/forms-and-data/query-builder), so all the query builder methods are also available in them.
+Models extend the [Kraken query builder](forms-and-data/query-builder), so all the query builder methods are also available in them.
 
 ### Creating models
 A model is a PHP class in the `Glowie\Models` namespace, stored in the `app/models` folder, extending `Glowie\Core\Database\Model`.
 
-From [Firefly](docs/%%version%%/extra/cli) CLI you can use the following command to create a new model. It asks for the table name, primary key and the optional features:
+From [Firefly](extra/cli) CLI you can use the following command to create a new model. It asks for the table name, primary key and the optional features:
 
 ```plaintext
 php firefly create-model --name=Posts
 ```
 
-You can skip the questions with arguments and options, and also create a [migration](docs/%%version%%/extra/migrations) for the table:
+You can skip the questions with arguments and options, and also create a [migration](extra/migrations) for the table:
 
 ```plaintext
 php firefly create-model --name=Posts --table=posts --primary=id -timestamps -softdeletes -uuid -migration
@@ -97,7 +97,7 @@ All model settings are protected properties of the class.
 `$_table` is the name of the database table. If empty, the snake_case plural form of the class name is used (the `Post` model uses the `posts` table).
 
 **Database**
-`$_database` is the name of the [database connection](docs/%%version%%/forms-and-data/databases) used by the model. Defaults to `default`.
+`$_database` is the name of the [database connection](forms-and-data/databases) used by the model. Defaults to `default`.
 
 **Primary key**
 `$_primaryKey` is the name of the primary key column. Defaults to `id`.
@@ -156,7 +156,7 @@ $user = Users::make()->findBy(['email' => 'contact@example.com', 'active' => tru
 ```
 
 **Retrieving all rows**
-`all()` returns a [Collection](docs/%%version%%/extra/collections) with all rows. `allBy()` returns all rows matching a column, or many columns:
+`all()` returns a [Collection](extra/collections) with all rows. `allBy()` returns all rows matching a column, or many columns:
 
 ```php
 $posts = Posts::make()->all();
@@ -193,14 +193,14 @@ $posts = Posts::make()->allByCategoryId(5);
 ```
 
 **Pagination and aggregates**
-`paginate()`, `count()`, `sum()`, `max()`, `min()`, `avg()`, `exists()` and `doesntExist()` work like in the [query builder](docs/%%version%%/forms-and-data/query-builder), and respect soft deletes.
+`paginate()`, `count()`, `sum()`, `max()`, `min()`, `avg()`, `exists()` and `doesntExist()` work like in the [query builder](forms-and-data/query-builder), and respect soft deletes.
 
 ```php
 $result = Posts::make()->where('status', 'published')->paginate($page, 10);
 $total = Users::make()->count();
 ```
 
-Rows are returned as `DbRow` objects, which are [Elements](docs/%%version%%/forms-and-data/element), with [casts](#casting) and [relationships](#relationships) applied.
+Rows are returned as `DbRow` objects, which are [Elements](forms-and-data/element), with [casts](#casting) and [relationships](#relationships) applied.
 
 ### Creating rows
 `create()` inserts a new row and returns its primary key (the generated UUID, if enabled):
@@ -295,7 +295,7 @@ $post = Posts::make(['title' => 'Hello world']);
 `findAndFill()` returns `false` if the row does not exist.
 
 **Interacting with the entity**
-Models work like [Elements](docs/%%version%%/forms-and-data/element), so you can read and change the data as properties:
+Models work like [Elements](forms-and-data/element), so you can read and change the data as properties:
 
 ```php
 echo $post->title;
@@ -347,8 +347,8 @@ protected $_casts = [
 | Cast | Result |
 | --- | --- |
 | `array` | Decodes a JSON string into an array. |
-| `collection` | Decodes a JSON string into a [Collection](docs/%%version%%/extra/collections). |
-| `json` / `element` | Decodes a JSON string into an [Element](docs/%%version%%/forms-and-data/element). |
+| `collection` | Decodes a JSON string into a [Collection](extra/collections). |
+| `json` / `element` | Decodes a JSON string into an [Element](forms-and-data/element). |
 | `set` or `set:limit` | Splits a comma-separated string into an array. |
 | `decimal:places` | Rounds the number to the given decimal places. |
 | `bool` / `boolean` | Converts to a boolean. |

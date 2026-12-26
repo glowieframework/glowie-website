@@ -5,7 +5,7 @@
 ### Introduction
 Migrations are like a version control for your database. Each migration is a PHP class that describes a change to the database structure (like creating a table or adding a column) and how to undo it. With migrations, your whole team, and every server, can build the same database structure with a single command.
 
-Migrations use [Skeleton](docs/%%version%%/extra/skeleton), the Glowie schema builder, to change the database structure.
+Migrations use [Skeleton](extra/skeleton), the Glowie schema builder, to change the database structure.
 
 ### Creating migrations
 Migrations are stored in the `app/migrations` folder, in the `Glowie\Migrations` namespace. To create a new migration, use:
@@ -17,7 +17,7 @@ php firefly create-migration --name=CreatePostsTable
 The file name gets a timestamp prefix, like `m2025_01_31_120000_CreatePostsTable.php`. Migrations run in the order of their names, so the oldest ones run first.
 
 > [!TIP]
-> When creating a [model](docs/%%version%%/forms-and-data/models), use the `-migration` option to create a migration for its table at the same time: `php firefly create-model --name=Posts -migration`.
+> When creating a [model](forms-and-data/models), use the `-migration` option to create a migration for its table at the same time: `php firefly create-model --name=Posts -migration`.
 
 This is the default snippet for a migration:
 
@@ -60,10 +60,10 @@ A migration has two required methods:
 
 Inside them, you have:
 
-- `$this->forge` - a [Skeleton](docs/%%version%%/extra/skeleton) instance, to change the database structure.
-- `$this->db` - a [Kraken](docs/%%version%%/forms-and-data/query-builder) instance, to change data.
+- `$this->forge` - a [Skeleton](extra/skeleton) instance, to change the database structure.
+- `$this->db` - a [Kraken](forms-and-data/query-builder) instance, to change data.
 
-The `$database` property sets the [database connection](docs/%%version%%/forms-and-data/databases) used by the migration. The optional `init()` method runs before the migration.
+The `$database` property sets the [database connection](forms-and-data/databases) used by the migration. The optional `init()` method runs before the migration.
 
 _Example_
 ```php
@@ -172,7 +172,7 @@ This creates the `app/migrations/<connection>.sql` file with the current databas
 > Squashing is available only for MySQL connections. Commit the schema file to your source control.
 
 ### Built-in migrations
-A new Glowie project comes with migrations to create the `users` table, populate it with a sample user, and create the `queue` table for [queues](docs/%%version%%/extra/queues). You can change or delete them as you need.
+A new Glowie project comes with migrations to create the `users` table, populate it with a sample user, and create the `queue` table for [queues](extra/queues). You can change or delete them as you need.
 
 There are also commands to create migrations for framework features:
 

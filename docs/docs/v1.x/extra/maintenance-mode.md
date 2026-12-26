@@ -72,7 +72,7 @@ public function serviceUnavailable()
 }
 ```
 
-If the method does not exist, the default error page is shown. See [Error handling](docs/%%version%%/extra/error-handling) to learn more.
+If the method does not exist, the default error page is shown. See [Error handling](extra/error-handling) to learn more.
 
 > [!NOTE]
-> Firefly commands, the queue and the [Task scheduler](docs/%%version%%/extra/task-scheduling) keep working in maintenance mode. It only blocks web requests.
+> Firefly commands, the queue and the [Task scheduler](extra/task-scheduling) keep working in maintenance mode. It only blocks web requests.

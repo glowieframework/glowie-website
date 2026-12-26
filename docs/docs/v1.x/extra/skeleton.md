@@ -3,9 +3,9 @@
 [toc]
 
 ### Introduction
-Skeleton is the Glowie database schema builder. It creates and changes your database structure (tables, columns, indexes and foreign keys) with a fluent interface. It is mostly used inside [migrations](docs/%%version%%/extra/migrations), where it is available as `$this->forge`.
+Skeleton is the Glowie database schema builder. It creates and changes your database structure (tables, columns, indexes and foreign keys) with a fluent interface. It is mostly used inside [migrations](extra/migrations), where it is available as `$this->forge`.
 
-Skeleton extends the [Kraken query builder](docs/%%version%%/forms-and-data/query-builder) connection features, so it supports the same database drivers.
+Skeleton extends the [Kraken query builder](forms-and-data/query-builder) connection features, so it supports the same database drivers.
 
 > [!NOTE]
 > Some features depend on the database driver. For example, `after()`, `charset()` and `collation()` only work in MySQL, and column types like `ENUM` or `SET` are MySQL types. Check your database documentation.

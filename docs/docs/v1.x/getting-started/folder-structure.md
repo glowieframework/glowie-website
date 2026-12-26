@@ -36,28 +36,28 @@ Here you will understand what every folder means and how your application is str
 The `app` folder has everything related to your application. The folders within it are:
 
 **commands**
-Application [CLI commands](docs/%%version%%/extra/cli). This is also where the `Schedule` command for [task scheduling](docs/%%version%%/extra/task-scheduling) lives.
+Application [CLI commands](extra/cli). This is also where the `Schedule` command for [task scheduling](extra/task-scheduling) lives.
 
 **config**
 Your application configuration (`Config.php`) and routes (`Routes.php`) files. Any other PHP file in this folder is also loaded as configuration.
 
 **controllers**
-Application [controllers](docs/%%version%%/basic-application-modules/controllers).
+Application [controllers](basic-application-modules/controllers).
 
 **jobs**
-Application [queue jobs](docs/%%version%%/extra/queues).
+Application [queue jobs](extra/queues).
 
 **languages**
-Application [internationalization](docs/%%version%%/extra/internationalization) files.
+Application [internationalization](extra/internationalization) files.
 
 **middlewares**
-Application [middlewares](docs/%%version%%/basic-application-modules/middlewares).
+Application [middlewares](basic-application-modules/middlewares).
 
 **migrations**
-Application database [migrations](docs/%%version%%/extra/migrations).
+Application database [migrations](extra/migrations).
 
 **models**
-Application database [models](docs/%%version%%/forms-and-data/models).
+Application database [models](forms-and-data/models).
 
 **public**
 Application publicly accessible folder. This is where `index.php` is. All your application assets (CSS, JS, images and fonts) must be stored in `public/assets`, and uploaded files go to `public/uploads` by default.
@@ -66,21 +66,21 @@ Application publicly accessible folder. This is where `index.php` is. All your a
 Application cache, compiled views, sessions, logs and temporary files. This folder and its children **must have writing permissions**.
 
 **views**
-All your application [views](docs/%%version%%/basic-application-modules/views), [layouts](docs/%%version%%/basic-application-modules/layouts) and [view helpers](docs/%%version%%/extra/view-helpers).
+All your application [views](basic-application-modules/views), [layouts](basic-application-modules/layouts) and [view helpers](extra/view-helpers).
 
 ### Optional folders
 The following folders are not created by default, but are already registered in the autoloader. Create them when you need them:
 
-- `app/services` - [Services](docs/%%version%%/extra/services) with reusable business logic.
+- `app/services` - [Services](extra/services) with reusable business logic.
 - `app/enums` - PHP enums.
 - `app/interfaces` - PHP interfaces.
 - `app/traits` - PHP traits.
 
-See [Autoloading](docs/%%version%%/getting-started/autoloading) for the namespace of each folder.
+See [Autoloading](getting-started/autoloading) for the namespace of each folder.
 
 ### Root files
 **.env**
-Your environment configuration. It must not be committed to source control. See [App configuration](docs/%%version%%/getting-started/app-configuration).
+Your environment configuration. It must not be committed to source control. See [App configuration](getting-started/app-configuration).
 
 **.env.example**
 A template for the `.env` file, safe to commit.
@@ -92,7 +92,7 @@ Apache rewrite rules that send every request to the `app/public` folder.
 A sample configuration for nginx servers.
 
 **firefly**
-The entry point of the [Firefly CLI](docs/%%version%%/extra/cli). Run it with `php firefly`.
+The entry point of the [Firefly CLI](extra/cli). Run it with `php firefly`.
 
 **composer.json**
 Your project dependencies and autoloader settings.

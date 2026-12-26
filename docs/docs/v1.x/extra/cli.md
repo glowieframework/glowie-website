@@ -44,9 +44,9 @@ Some global options work with any command:
 | `init` | Initializes the project: creates the `.env` file, generates the secret keys and sets folder permissions. |
 | `shine --host --port` | Starts the local development server (default `localhost:8080`). |
 | `sandbox` | Starts the interactive mode (REPL). |
-| `down` | Puts the application under [maintenance mode](docs/%%version%%/extra/maintenance-mode). |
+| `down` | Puts the application under [maintenance mode](extra/maintenance-mode). |
 | `up` | Removes the application from maintenance mode. |
-| `routes --order` | Prints a list of all application [routes](docs/%%version%%/basic-application-modules/routes). |
+| `routes --order` | Prints a list of all application [routes](basic-application-modules/routes). |
 | `version` | Displays the current Glowie version. |
 | `help` | Displays the list of commands. |
 
@@ -88,7 +88,7 @@ In the sandbox:
 - Commands between backticks run in the system shell, like `` `ls -la` ``.
 - `ls` lists the defined variables, `history` lists the previous commands (both accept `--grep=text`), `exception` shows the last exception, `clear` (or `cls`) clears the screen, and `quit` (or `exit`) ends the session.
 
-Class aliases are available to save typing, like `Kraken`, `Model`, `Collection`, `Rails`, `Cache` and `Validator`. Add your own (like your models) in the `sandbox.alias` setting of your [App configuration](docs/%%version%%/getting-started/app-configuration):
+Class aliases are available to save typing, like `Kraken`, `Model`, `Collection`, `Rails`, `Cache` and `Validator`. Add your own (like your models) in the `sandbox.alias` setting of your [App configuration](getting-started/app-configuration):
 
 ```php
 'sandbox' => [
@@ -105,7 +105,7 @@ Class aliases are available to save typing, like `Kraken`, `Model`, `Collection`
 | `clear-cache` | Clears the compiled views cache folder. |
 | `clear-session` | Deletes all session files (logs out all users). |
 | `clear-logs` | Deletes the error log files. |
-| `clear-queue --name -success -pending -failed` | Clears the [queue](docs/%%version%%/extra/queues) jobs. |
+| `clear-queue --name -success -pending -failed` | Clears the [queue](extra/queues) jobs. |
 
 ### Keys and environment
 | Command | Description |
@@ -113,7 +113,7 @@ Class aliases are available to save typing, like `Kraken`, `Model`, `Collection`
 | `generate-keys` | Regenerates `APP_KEY`, `APP_TOKEN` and `MAINTENANCE_KEY` in the `.env` file. |
 | `encrypt-env --key` | Encrypts the `.env` file into `.env.encrypted`. |
 | `decrypt-env --key` | Decrypts `.env.encrypted` back to `.env`. |
-| `test-database --connection` | Tests a [database connection](docs/%%version%%/forms-and-data/databases). |
+| `test-database --connection` | Tests a [database connection](forms-and-data/databases). |
 
 > [!WARNING]
 > Regenerating the keys invalidates all encrypted data, sessions and logins.
@@ -123,17 +123,17 @@ Firefly creates files for you, already with the correct namespace and structure:
 
 | Command | Creates |
 | --- | --- |
-| `create-controller --name -resource` | A [controller](docs/%%version%%/basic-application-modules/controllers). Use `-resource` for a resource controller. |
-| `create-middleware --name` | A [middleware](docs/%%version%%/basic-application-modules/middlewares). |
-| `create-model --name --table --primary -migration -uuid -timestamps -softdeletes` | A [model](docs/%%version%%/forms-and-data/models), optionally with its migration. |
-| `create-migration --name` | A [migration](docs/%%version%%/extra/migrations). |
-| `create-cache-migration` | A migration for the [cache](docs/%%version%%/extra/cache) table. |
-| `create-queue-migration` | A migration for the [queue](docs/%%version%%/extra/queues) table. |
-| `create-job --name` | A [queue job](docs/%%version%%/extra/queues). |
-| `create-service --name` | A [service](docs/%%version%%/extra/services). |
-| `create-language --name` | A [language file](docs/%%version%%/extra/internationalization). |
+| `create-controller --name -resource` | A [controller](basic-application-modules/controllers). Use `-resource` for a resource controller. |
+| `create-middleware --name` | A [middleware](basic-application-modules/middlewares). |
+| `create-model --name --table --primary -migration -uuid -timestamps -softdeletes` | A [model](forms-and-data/models), optionally with its migration. |
+| `create-migration --name` | A [migration](extra/migrations). |
+| `create-cache-migration` | A migration for the [cache](extra/cache) table. |
+| `create-queue-migration` | A migration for the [queue](extra/queues) table. |
+| `create-job --name` | A [queue job](extra/queues). |
+| `create-service --name` | A [service](extra/services). |
+| `create-language --name` | A [language file](extra/internationalization). |
 | `create-command --name` | A custom command. |
-| `create-schedule-command` | The command to run [scheduled tasks](docs/%%version%%/extra/task-scheduling). |
+| `create-schedule-command` | The command to run [scheduled tasks](extra/task-scheduling). |
 
 _Example_
 ```plaintext
@@ -149,7 +149,7 @@ php firefly create-model --name=Products -migration
 | `rollback --steps --path` | Rolls back the last applied migrations. |
 | `squash --connection` | Squashes the applied migrations into a schema file (MySQL only). |
 
-See [Migrations](docs/%%version%%/extra/migrations) for more information.
+See [Migrations](extra/migrations) for more information.
 
 ### Queue and schedule commands
 | Command | Description |
@@ -158,12 +158,12 @@ See [Migrations](docs/%%version%%/extra/migrations) for more information.
 | `queue-watch --name --interval -bail` | Keeps processing the queue every few seconds. |
 | `schedule-work` | Runs the scheduled tasks every minute. |
 
-See [Queues](docs/%%version%%/extra/queues) and [Task scheduling](docs/%%version%%/extra/task-scheduling).
+See [Queues](extra/queues) and [Task scheduling](extra/task-scheduling).
 
 ### Plugin commands
 | Command | Description |
 | --- | --- |
-| `publish -force` | Publishes the files of your [plugins](docs/%%version%%/extra/plugins) to the application folder. Use `-force` to overwrite existing files. |
+| `publish -force` | Publishes the files of your [plugins](extra/plugins) to the application folder. Use `-force` to overwrite existing files. |
 
 ### Custom commands
 You can create your own commands to automate tasks of your application. A command is a PHP class in the `Glowie\Commands` namespace, stored in the `app/commands` folder.
